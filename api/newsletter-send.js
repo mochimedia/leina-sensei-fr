@@ -1,5 +1,5 @@
 
-const { createHash } = require("node:crypto");
+const { createHash, timingSafeEqual } = require("node:crypto");
 
 module.exports = async function handler(req, res) {
 
@@ -32,13 +32,29 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const authorization = req.headers.authorization || "";
+  
+const authorization = req.headers.authorization || "";
 
-  if (!authorization.startsWith("Bearer ")) {
-    return res.status(401).json({
-      error: "Connexion requise"
-    });
-  }
+const cronSecret =
+  process.env.NEWSLETTER_CRON_SECRET || "";
+
+const receivedSecret =
+  String(req.headers["x-cron-secret"] || "");
+
+const isCron =
+  cronSecret.length >= 32 &&
+  Buffer.byteLength(receivedSecret) ===
+    Buffer.byteLength(cronSecret) &&
+  timingSafeEqual(
+    Buffer.from(receivedSecret),
+    Buffer.from(cronSecret)
+  );
+
+if (!isCron && !authorization.startsWith("Bearer ")) {
+  return res.status(401).json({
+    error: "Connexion requise"
+  });
+}
 
   const normalize = value =>
     String(value || "").trim().toLowerCase();
