@@ -1,4 +1,6 @@
 
+const { createHash } = require("node:crypto");
+
 module.exports = async function handler(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
@@ -14,12 +16,14 @@ module.exports = async function handler(req, res) {
     .replace(/\/$/, "");
 
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
   const adminEmail = process.env.NEWSLETTER_ADMIN_EMAIL;
   const postmarkToken = process.env.POSTMARK_SERVER_TOKEN;
 
   if (
     !supabaseUrl ||
     !publicKey ||
+    !secretKey ||
     !adminEmail ||
     !postmarkToken
   ) {
@@ -36,9 +40,98 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const normalize = value =>
+    String(value || "").trim().toLowerCase();
+
+  const escapeHtml = value =>
+    String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const dbHeaders = {
+    apikey: secretKey,
+    "Content-Type": "application/json"
+  };
+
+  if (!secretKey.startsWith("sb_secret_")) {
+    dbHeaders.Authorization = `Bearer ${secretKey}`;
+  }
+
+  const postmarkHeaders = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "X-Postmark-Server-Token": postmarkToken
+  };
+
+  let campaignId = null;
+  let sentCount = 0;
+  let failedCount = 0;
+
+  // RECUPERATION PAGINEE DES DONNEES
+
+  async function fetchAll(table, query) {
+
+    const rows = [];
+    let offset = 0;
+
+    while (true) {
+
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/${table}?${query}&limit=500&offset=${offset}`,
+        { headers: dbHeaders }
+      );
+
+      if (!response.ok) {
+        throw new Error("Erreur Supabase : " + table);
+      }
+
+      const page = await response.json();
+
+      if (!Array.isArray(page)) {
+        throw new Error("Réponse Supabase invalide");
+      }
+
+      if (!page.length) break;
+
+      rows.push(...page);
+      offset += page.length;
+
+    }
+
+    return rows;
+
+  }
+
+  // MISE A JOUR DE L'HISTORIQUE
+
+  async function updateCampaign(values) {
+
+    if (!campaignId) return;
+
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/newsletter_campaigns?id=eq.${campaignId}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...dbHeaders,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(values)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Historique non mis à jour");
+    }
+
+  }
+
   try {
 
-    // 1. Vérification de l'administrateur
+    // 1. VERIFIER L'ADMINISTRATEUR
 
     const authResponse = await fetch(
       `${supabaseUrl}/auth/v1/user`,
@@ -54,21 +147,23 @@ module.exports = async function handler(req, res) {
 
     if (
       !authResponse.ok ||
-      user.email?.toLowerCase() !==
-        adminEmail.trim().toLowerCase()
+      normalize(user.email) !== normalize(adminEmail)
     ) {
       return res.status(403).json({
         error: "Accès interdit"
       });
     }
 
-    // 2. Récupération du contenu de la newsletter
+    // 2. RECUPERER LE CONTENU
 
     const {
       subject,
       preheader = "",
       html,
-      mode
+      mode,
+      confirmed = false,
+      expectedCount,
+      audienceKey
     } = req.body || {};
 
     if (
@@ -86,155 +181,459 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // 3. Protection temporaire contre les envois de masse
-
-    if (mode !== "test") {
-      return res.status(403).json({
-        error: "Les envois de masse ne sont pas encore activés"
+    if (!["test", "count", "broadcast"].includes(mode)) {
+      return res.status(400).json({
+        error: "Mode invalide"
       });
     }
 
-    // 4. Protection du texte du préheader
+    // 3. CONSTRUIRE L'EMAIL
 
-    const escapeHtml = (value) =>
-      value
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function buildHtml(prenom) {
 
-    // 5. Mise en forme de la newsletter
+      const content = html.replace(
+        /\{\{prenom\}\}/g,
+        () => escapeHtml(prenom || "")
+      );
 
-    const htmlBody = `
-      <!DOCTYPE html>
-      <html lang="fr">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-      </head>
+      return `
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport"
+            content="width=device-width, initial-scale=1">
+        </head>
 
-      <body style="
-        margin:0;
-        padding:0;
-        background:#f7f4ee;
-        font-family:Arial,sans-serif;
-        color:#252525;
-      ">
-
-        <div style="
-          display:none;
-          max-height:0;
-          overflow:hidden;
-          opacity:0;
-        ">
-          ${escapeHtml(preheader)}
-        </div>
-
-        <div style="
-          max-width:600px;
-          margin:0 auto;
-          padding:24px 16px;
+        <body style="
+          margin:0;
+          padding:0;
+          background:#f7f4ee;
+          font-family:Arial,sans-serif;
+          color:#252525;
         ">
 
           <div style="
-            text-align:center;
-            padding:24px 0;
-            color:#b5361f;
-            font-size:24px;
-            font-weight:bold;
+            display:none;
+            max-height:0;
+            overflow:hidden;
+            opacity:0;
           ">
-            Léïna Sensei
+            ${escapeHtml(preheader)}
           </div>
 
           <div style="
-            background:#ffffff;
-            padding:28px;
-            border-radius:12px;
-            font-size:16px;
-            line-height:1.7;
-          ">
-            ${html}
-          </div>
-
-          <div style="
-            text-align:center;
-            padding:24px 10px;
-            font-size:12px;
-            color:#777777;
-            line-height:1.6;
+            max-width:600px;
+            margin:0 auto;
+            padding:24px 16px;
           ">
 
-            La minute japonaise — Léïna Sensei
+            <div style="
+              text-align:center;
+              padding:24px 0;
+              color:#b5361f;
+              font-size:24px;
+              font-weight:bold;
+            ">
+              Léïna Sensei
+            </div>
 
-            <br><br>
+            <div style="
+              background:#ffffff;
+              padding:28px;
+              border-radius:12px;
+              font-size:16px;
+              line-height:1.7;
+              overflow-wrap:anywhere;
+            ">
+              ${content}
+            </div>
 
-            <a href="{{{ pm:unsubscribe }}}"
-               style="color:#777777;">
-              Se désinscrire de la newsletter
-            </a>
+            <div style="
+              text-align:center;
+              padding:24px 10px;
+              font-size:12px;
+              color:#777777;
+              line-height:1.6;
+            ">
+
+              La minute japonaise — Léïna Sensei
+
+              <br><br>
+
+              <a href="{{{ pm:unsubscribe }}}"
+                 style="color:#777777;">
+                Se désinscrire de la newsletter
+              </a>
+
+            </div>
 
           </div>
 
-        </div>
+        </body>
+        </html>
+      `;
 
-      </body>
-      </html>
-    `;
+    }
 
-    // 6. Envoi de l'email test avec Postmark
+    function buildEmail(contact, isTest = false) {
 
-    const response = await fetch(
-      "https://api.postmarkapp.com/email",
+      return {
+        From: "leina@leina-sensei.fr",
+        To: contact.email,
+        Subject: isTest
+          ? "[TEST] " + subject.trim()
+          : subject.trim(),
+        HtmlBody: buildHtml(contact.prenom),
+        MessageStream: "broadcast",
+        Tag: isTest
+          ? "la-minute-japonaise-test"
+          : "la-minute-japonaise",
+        TrackOpens: false
+      };
+
+    }
+
+    // 4. ENVOI TEST
+
+    if (mode === "test") {
+
+      const response = await fetch(
+        "https://api.postmarkapp.com/email",
+        {
+          method: "POST",
+          headers: postmarkHeaders,
+          body: JSON.stringify(
+            buildEmail({
+              email: normalize(adminEmail),
+              prenom: "Léïna"
+            }, true)
+          )
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || result.ErrorCode !== 0) {
+        return res.status(502).json({
+          error: "Email test non envoyé",
+          details: result.Message || ""
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Email test envoyé",
+        messageId: result.MessageID
+      });
+
+    }
+
+    // 5. RECUPERER LES ABONNES ET EXCLUSIONS
+
+    const [
+      inscriptions,
+      unsubscribes,
+      exclusions
+    ] = await Promise.all([
+
+      fetchAll(
+        "guide_inscriptions",
+        "select=id,prenom,email,newsletter_consent,created_at&order=created_at.desc,id.desc"
+      ),
+
+      fetchAll(
+        "newsletter_unsubscribes",
+        "select=email&order=email.asc"
+      ),
+
+      fetchAll(
+        "newsletter_exclusions",
+        "select=email&order=email.asc"
+      )
+
+    ]);
+
+    const excludedEmails = new Set([
+
+      ...unsubscribes.map(row => normalize(row.email)),
+
+      ...exclusions.map(row => normalize(row.email)),
+
+      normalize(adminEmail),
+
+      "leina@leina-sensei.fr",
+
+      "test@example.com"
+
+    ]);
+
+    // 6. VERIFIER LES EXCLUSIONS POSTMARK
+
+    const suppressionResponse = await fetch(
+      "https://api.postmarkapp.com/message-streams/broadcast/suppressions/dump",
+      {
+        headers: postmarkHeaders
+      }
+    );
+
+    if (!suppressionResponse.ok) {
+      throw new Error(
+        "Impossible de vérifier les exclusions Postmark"
+      );
+    }
+
+    const suppressionData =
+      await suppressionResponse.json();
+
+    if (!Array.isArray(suppressionData.Suppressions)) {
+      throw new Error(
+        "Liste des exclusions Postmark invalide"
+      );
+    }
+
+    for (const row of suppressionData.Suppressions) {
+
+      if (row.EmailAddress) {
+        excludedEmails.add(
+          normalize(row.EmailAddress)
+        );
+      }
+
+    }
+
+    // 7. RETIRER LES DOUBLONS
+
+    const uniqueContacts = new Map();
+
+    for (const row of inscriptions) {
+
+      const email = normalize(row.email);
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        continue;
+      }
+
+      if (!uniqueContacts.has(email)) {
+
+        uniqueContacts.set(email, {
+          email,
+          prenom: row.prenom || "",
+          consent: row.newsletter_consent === true
+        });
+
+      }
+
+    }
+
+    const recipients = [...uniqueContacts.values()]
+      .filter(contact =>
+        contact.consent &&
+        !excludedEmails.has(contact.email)
+      );
+
+    const currentAudienceKey = createHash("sha256")
+      .update(
+        JSON.stringify(
+          recipients.map(c => c.email).sort()
+        )
+      )
+      .digest("hex");
+
+    // 8. COMPTER LES DESTINATAIRES AVANT CONFIRMATION
+
+    if (mode === "count") {
+
+      return res.status(200).json({
+        success: true,
+        recipients_count: recipients.length,
+        audienceKey: currentAudienceKey
+      });
+
+    }
+
+    // 9. VERIFIER LA CONFIRMATION
+
+    if (confirmed !== true) {
+      return res.status(400).json({
+        error: "Confirmation obligatoire"
+      });
+    }
+
+    if (
+      expectedCount !== recipients.length ||
+      audienceKey !== currentAudienceKey
+    ) {
+      return res.status(409).json({
+        error: "La liste des abonnés a changé. Reconfirme l'envoi."
+      });
+    }
+
+    if (!recipients.length) {
+      return res.status(400).json({
+        error: "Aucun abonné éligible"
+      });
+    }
+
+    if (
+      process.env.NEWSLETTER_BROADCAST_ENABLED !== "true"
+    ) {
+      return res.status(403).json({
+        error: "Les envois collectifs ne sont pas encore activés"
+      });
+    }
+
+    // Limite de sécurité pour cette première version
+
+    if (recipients.length > 500) {
+      return res.status(400).json({
+        error: "Limite de 500 destinataires dépassée"
+      });
+    }
+
+    // 10. PROTECTION CONTRE LES DOUBLES ENVOIS
+
+    const sendKey = createHash("sha256")
+      .update(JSON.stringify({
+        subject: subject.trim(),
+        preheader,
+        html
+      }))
+      .digest("hex");
+
+    const campaignResponse = await fetch(
+      `${supabaseUrl}/rest/v1/newsletter_campaigns`,
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "X-Postmark-Server-Token": postmarkToken
+          ...dbHeaders,
+          Prefer: "return=representation"
         },
         body: JSON.stringify({
-          From: "leina@leina-sensei.fr",
-          To: adminEmail.trim().toLowerCase(),
-          Subject: `[TEST] ${subject.trim()}`,
-          HtmlBody: htmlBody,
-          MessageStream: "broadcast",
-          Tag: "la-minute-japonaise-test",
-          TrackOpens: false
+          subject: subject.trim(),
+          preheader,
+          html_body: html,
+          status: "sending",
+          send_key: sendKey,
+          recipients_count: recipients.length,
+          sent_count: 0,
+          failed_count: 0
         })
       }
     );
 
-    const result = await response.json();
+    if (campaignResponse.status === 409) {
 
-    if (!response.ok || result.ErrorCode !== 0) {
-
-      console.error(
-        "Erreur Postmark newsletter",
-        response.status,
-        result.ErrorCode
-      );
-
-      return res.status(502).json({
-        error: "Postmark n'a pas accepté l'envoi",
-        details: result.Message || ""
+      return res.status(409).json({
+        error: "Cette campagne existe déjà. Consulte l'historique avant de renvoyer."
       });
+
     }
 
+    if (!campaignResponse.ok) {
+      throw new Error(
+        "Impossible de créer la campagne"
+      );
+    }
+
+    const campaign = await campaignResponse.json();
+
+    campaignId = campaign[0]?.id;
+
+    if (!campaignId) {
+      throw new Error("Identifiant de campagne manquant");
+    }
+
+    // 11. ENVOYER LA CAMPAGNE VIA POSTMARK
+
+    const messages = recipients.map(contact => ({
+      ...buildEmail(contact),
+      Metadata: {
+        campaign_id: String(campaignId)
+      }
+    }));
+
+    const response = await fetch(
+      "https://api.postmarkapp.com/email/batch",
+      {
+        method: "POST",
+        headers: postmarkHeaders,
+        body: JSON.stringify(messages)
+      }
+    );
+
+    const results = await response.json();
+
+    if (
+      !response.ok ||
+      !Array.isArray(results) ||
+      results.length !== recipients.length
+    ) {
+
+      // Ne pas relancer automatiquement :
+      // certains emails pourraient avoir été acceptés.
+
+      throw new Error(
+        "Résultat Postmark incertain. Vérifie l'activité Postmark avant tout nouvel envoi."
+      );
+
+    }
+
+    // 12. CALCULER LES RESULTATS
+
+    for (const result of results) {
+
+      if (result.ErrorCode === 0) {
+        sentCount++;
+      } else {
+        failedCount++;
+      }
+
+    }
+
+    const status =
+      failedCount === 0
+        ? "sent"
+        : sentCount === 0
+          ? "failed"
+          : "partial";
+
+    // 13. ENREGISTRER L'HISTORIQUE
+
+    await updateCampaign({
+      status,
+      sent_at: new Date().toISOString(),
+      sent_count: sentCount,
+      failed_count: failedCount
+    });
+
     return res.status(200).json({
-      success: true,
-      message: "Email test envoyé",
-      messageId: result.MessageID
+      success: failedCount === 0,
+      campaign_id: campaignId,
+      recipients_count: recipients.length,
+      sent_count: sentCount,
+      failed_count: failedCount,
+      status,
+      message:
+        `${sentCount} email(s) accepté(s) par Postmark, ` +
+        `${failedCount} échec(s).`
     });
 
   } catch (error) {
 
-    console.error("Erreur envoi newsletter", error.message);
+    console.error("Erreur newsletter", error.message);
+
+    // Une campagne au résultat incertain reste bloquée
+    // en statut sending pour empêcher un double envoi.
 
     return res.status(500).json({
-      error: "Impossible d'envoyer la newsletter"
+      error: error.message ||
+        "Impossible d'envoyer la newsletter",
+      campaign_id: campaignId,
+      sent_count: sentCount,
+      failed_count: failedCount
     });
 
   }
+
 };
