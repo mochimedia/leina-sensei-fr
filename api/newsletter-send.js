@@ -352,7 +352,7 @@ const {
     function buildEmail(contact, isTest = false) {
 
       return {
-        From: "leina@leina-sensei.fr",
+        From: "Léïna Sensei <leina@leina-sensei.fr>",
         To: contact.email,
         Subject: isTest
           ? "[TEST] " + subject.trim()
