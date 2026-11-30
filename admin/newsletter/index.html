@@ -463,7 +463,13 @@ th {
               Envoyer un email test
             </button>
 
-            <button id="clearDraft">
+            
+<button id="broadcastButton" class="primary">
+  Envoyer à tous mes abonnés
+</button>
+
+<button id="clearDraft">
+
               Nouveau brouillon
             </button>
 
@@ -472,8 +478,11 @@ th {
           <div id="sendMessage" class="message"></div>
 
           <p class="muted">
-            Les envois collectifs seront activés après
-            les vérifications finales.
+            
+Les destinataires éligibles sont automatiquement
+sélectionnés avant chaque envoi.
+Une confirmation est obligatoire.
+
           </p>
 
         </div>
@@ -1288,6 +1297,126 @@ $("testButton").onclick = async () => {
 
     $("testButton").textContent =
       "Envoyer un email test";
+
+  }
+
+};
+
+
+// ENVOI COLLECTIF DE LA NEWSLETTER
+
+$("broadcastButton").onclick = async () => {
+
+  const draft = getDraft();
+
+  if (
+    !draft.subject.trim() ||
+    !$("editor").textContent.trim()
+  ) {
+
+    showMessage(
+      "sendMessage",
+      "Renseigne un objet et un contenu."
+    );
+
+    return;
+
+  }
+
+  $("broadcastButton").disabled = true;
+  $("testButton").disabled = true;
+
+  $("broadcastButton").textContent =
+    "Vérification des abonnés...";
+
+  try {
+
+    // 1. Compter les destinataires éligibles
+
+    const audience = await api(
+      "/api/newsletter-send",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          ...draft,
+          mode: "count"
+        })
+      }
+    );
+
+    const count = audience.recipients_count;
+
+    if (!count) {
+
+      showMessage(
+        "sendMessage",
+        "Aucun abonné éligible."
+      );
+
+      return;
+
+    }
+
+    // 2. Demander une confirmation
+
+    const confirmed = confirm(
+      "CONFIRMATION D'ENVOI\n\n" +
+      "Objet : " + draft.subject + "\n\n" +
+      "Destinataires : " + count + " abonnés\n\n" +
+      "La newsletter sera envoyée immédiatement.\n" +
+      "Cette action est irréversible.\n\n" +
+      "Confirmer l'envoi ?"
+    );
+
+    if (!confirmed) return;
+
+    $("broadcastButton").textContent =
+      "Envoi en cours...";
+
+    // 3. Envoyer la campagne
+
+    const result = await api(
+      "/api/newsletter-send",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          ...draft,
+          mode: "broadcast",
+          confirmed: true,
+          expectedCount: count,
+          audienceKey: audience.audienceKey
+        })
+      }
+    );
+
+    // 4. Afficher les résultats
+
+    showMessage(
+      "sendMessage",
+      "Campagne n°" + result.campaign_id + "\n" +
+      result.sent_count + " email(s) accepté(s)\n" +
+      result.failed_count + " échec(s)",
+      result.status === "sent"
+        ? "success"
+        : "error"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "sendMessage",
+      error.message +
+      "\nEn cas de résultat incertain, consulte " +
+      "l'historique et Postmark avant de renvoyer."
+    );
+
+  } finally {
+
+    $("broadcastButton").disabled = false;
+    $("testButton").disabled = false;
+
+    $("broadcastButton").textContent =
+      "Envoyer à tous mes abonnés";
 
   }
 
