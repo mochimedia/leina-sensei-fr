@@ -1,0 +1,1299 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Newsletter — Léïna Sensei</title>
+
+<style>
+:root {
+  --red: #b5361f;
+  --cream: #f7f4ee;
+  --white: #fff;
+  --text: #292724;
+  --muted: #827e76;
+  --border: #e6e1d9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, h3 {
+  margin-top: 0;
+  font-weight: 600;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  padding: 12px 18px;
+  color: var(--text);
+}
+
+button:hover { background: #f0ede7; }
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+
+.primary:hover { background: #942b19; }
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 8px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.login {
+  max-width: 420px;
+  margin: 12vh auto;
+  padding: 20px;
+}
+
+.brand {
+  font-family: Georgia, serif;
+  font-size: 29px;
+  color: var(--red);
+  font-weight: bold;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 25px;
+}
+
+.login button {
+  width: 100%;
+  margin-top: 20px;
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 18px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.layout {
+  max-width: 1400px;
+  margin: auto;
+  padding: 28px;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+nav button.active {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  background: #faf9f6;
+}
+
+.toolbar button {
+  padding: 7px 11px;
+}
+
+.editor {
+  min-height: 420px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  outline: none;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.editor:empty:before {
+  content: "Écris ta newsletter ici...";
+  color: #aaa;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+iframe {
+  width: 100%;
+  height: 700px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.message:empty { display: none; }
+
+.message.error {
+  background: #fce8e6;
+  color: #a52b20;
+}
+
+.message.success {
+  background: #e7f4e9;
+  color: #28683a;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 13px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  background: #faf9f6;
+  font-size: 13px;
+}
+
+.status {
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eee;
+  display: inline-block;
+}
+
+.status.active {
+  background: #e7f4e9;
+  color: #28683a;
+}
+
+.status.inactive {
+  background: #fce8e6;
+  color: #a52b20;
+}
+
+@media(max-width: 900px) {
+  .columns { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 600px) {
+  .layout { padding: 14px; }
+  header { padding: 15px; }
+  .brand { font-size: 22px; }
+  .stats { grid-template-columns: 1fr; }
+  .card { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE DE CONNEXION -->
+
+<section id="loginPage" class="login">
+
+  <div class="card">
+
+    <div class="brand">Léïna Sensei</div>
+
+    <div class="subtitle">
+      LA MINUTE JAPONAISE — ADMINISTRATION
+    </div>
+
+    <h2>Connexion</h2>
+
+    <form id="loginForm">
+
+      <label for="email">Adresse email</label>
+
+      <input
+        id="email"
+        type="email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Mot de passe</label>
+
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button id="loginButton" class="primary">
+        Se connecter
+      </button>
+
+    </form>
+
+    <div id="loginMessage" class="message"></div>
+
+  </div>
+
+</section>
+
+<!-- ESPACE ADMINISTRATEUR -->
+
+<section id="dashboard" hidden>
+
+  <header>
+
+    <div>
+      <div class="brand">Léïna Sensei</div>
+      <div class="muted">La minute japonaise</div>
+    </div>
+
+    <button id="logoutButton">
+      Déconnexion
+    </button>
+
+  </header>
+
+  <main class="layout">
+
+    <nav>
+
+      <button class="tab active" data-page="compose">
+        Nouvelle newsletter
+      </button>
+
+      <button class="tab" data-page="contacts">
+        Abonnés
+      </button>
+
+      <button class="tab" data-page="history">
+        Historique
+      </button>
+
+    </nav>
+
+    <div class="stats">
+
+      <div class="card">
+        <div class="muted">Inscriptions totales</div>
+        <div class="stat-number" id="totalCount">—</div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Adresses uniques</div>
+        <div class="stat-number" id="uniqueCount">—</div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Non désinscrits dans Supabase</div>
+        <div class="stat-number" id="activeCount">—</div>
+        <div class="muted">
+          Éligibilité à l'envoi à vérifier
+        </div>
+      </div>
+
+    </div>
+
+    <div id="globalMessage" class="message"></div>
+
+    <!-- EDITEUR -->
+
+    <section id="compose">
+
+      <div class="columns">
+
+        <div class="card">
+
+          <h2>Nouvelle newsletter</h2>
+
+          <label for="subject">Objet de l'email</label>
+
+          <input
+            id="subject"
+            maxlength="200"
+            placeholder="🇯🇵 La minute japonaise..."
+          >
+
+          <label for="preheader">
+            Préheader
+          </label>
+
+          <input
+            id="preheader"
+            maxlength="300"
+            placeholder="Le texte visible dans la boîte mail"
+          >
+
+          <label>Contenu de la newsletter</label>
+
+          <div class="toolbar">
+
+            <button data-command="bold"><b>G</b></button>
+
+            <button data-command="italic"><i>I</i></button>
+
+            <button data-command="underline"><u>S</u></button>
+
+            <button data-command="insertUnorderedList">
+              • Liste
+            </button>
+
+            <button data-command="insertOrderedList">
+              1. Liste
+            </button>
+
+            <button data-command="heading">
+              Titre
+            </button>
+
+            <button data-command="link">
+              Lien
+            </button>
+
+            <button data-command="removeFormat">
+              Effacer le style
+            </button>
+
+          </div>
+
+          <div
+            id="editor"
+            class="editor"
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="true"
+            aria-label="Contenu de la newsletter"
+          ></div>
+
+          <div class="actions">
+
+            <button id="saveDraft">
+              Enregistrer le brouillon
+            </button>
+
+            <button id="testButton" class="primary">
+              Envoyer un email test
+            </button>
+
+            <button id="clearDraft">
+              Nouveau brouillon
+            </button>
+
+          </div>
+
+          <div id="sendMessage" class="message"></div>
+
+          <p class="muted">
+            Les envois collectifs seront activés après
+            les vérifications finales.
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h2>Prévisualisation</h2>
+
+          <div class="muted">Objet :</div>
+          <p id="previewSubject">Sans objet</p>
+
+          <div class="muted">Préheader :</div>
+          <p id="previewPreheader">—</p>
+
+          <iframe
+            id="preview"
+            title="Aperçu de la newsletter"
+            sandbox=""
+            referrerpolicy="no-referrer"
+          ></iframe>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ABONNES -->
+
+    <section id="contacts" hidden>
+
+      <div class="card">
+
+        <h2>Mes abonnés</h2>
+
+        <p class="muted">
+          Liste synchronisée avec Supabase.
+          Les doublons sont automatiquement retirés.
+        </p>
+
+        <input
+          id="searchContacts"
+          placeholder="Rechercher un prénom ou un email..."
+        >
+
+        <div class="actions">
+          <button id="refreshContacts">
+            Actualiser la liste
+          </button>
+        </div>
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Inscription</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+
+            <tbody id="contactsTable"></tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- HISTORIQUE -->
+
+    <section id="history" hidden>
+
+      <div class="card">
+
+        <h2>Historique des newsletters</h2>
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Objet</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Acceptés</th>
+                <th>Échecs</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyTable"></tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</section>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let token = null;
+let contacts = [];
+
+const draftKey = "leina-newsletter-draft";
+
+// SECURISATION DU CONTENU HTML
+
+function sanitizeHtml(html) {
+
+  const doc = new DOMParser().parseFromString(
+    html,
+    "text/html"
+  );
+
+  const allowed = new Set([
+    "P", "DIV", "BR", "B", "STRONG", "I",
+    "EM", "U", "S", "H1", "H2", "H3",
+    "UL", "OL", "LI", "A", "BLOCKQUOTE",
+    "HR", "SPAN"
+  ]);
+
+  doc.querySelectorAll(
+    "script,style,iframe,object,embed,svg,math,form"
+  ).forEach(el => el.remove());
+
+  for (const el of [...doc.body.querySelectorAll("*")]) {
+
+    if (!allowed.has(el.tagName)) {
+      el.replaceWith(...el.childNodes);
+      continue;
+    }
+
+    for (const attr of [...el.attributes]) {
+
+      if (
+        el.tagName === "A" &&
+        attr.name === "href"
+      ) {
+
+        try {
+          const url = new URL(attr.value);
+
+          if (
+            !["https:", "http:", "mailto:"]
+              .includes(url.protocol)
+          ) {
+            el.removeAttribute("href");
+          }
+
+        } catch {
+          el.removeAttribute("href");
+        }
+
+      } else {
+        el.removeAttribute(attr.name);
+      }
+
+    }
+
+  }
+
+  return doc.body.innerHTML;
+
+}
+
+// MESSAGES
+
+function showMessage(id, text, type = "error") {
+
+  const element = $(id);
+
+  element.textContent = text;
+  element.className = "message " + type;
+
+}
+
+// REQUETES API
+
+async function api(url, options = {}) {
+
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+
+  if (token) {
+    headers.Authorization = "Bearer " + token;
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    cache: "no-store"
+  });
+
+  const data = await response.json();
+
+  if (
+    (response.status === 401 ||
+     response.status === 403) &&
+    url !== "/api/newsletter-auth"
+  ) {
+
+    if (response.status === 401 ||
+        data.error === "Accès interdit") {
+      logout();
+    }
+
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error +
+      (data.details ? " : " + data.details : "")
+    );
+  }
+
+  return data;
+
+}
+
+// CONNEXION
+
+$("loginForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  $("loginButton").disabled = true;
+  $("loginButton").textContent = "Connexion...";
+
+  try {
+
+    const data = await api("/api/newsletter-auth", {
+
+      method: "POST",
+
+      body: JSON.stringify({
+        email: $("email").value,
+        password: $("password").value
+      })
+
+    });
+
+    token = data.access_token;
+
+    $("password").value = "";
+    $("loginPage").hidden = true;
+    $("dashboard").hidden = false;
+
+    restoreDraft();
+    updatePreview();
+
+    await loadContacts();
+
+  } catch (error) {
+
+    showMessage(
+      $("dashboard").hidden
+        ? "loginMessage"
+        : "globalMessage",
+      error.message
+    );
+
+  } finally {
+
+    $("loginButton").disabled = false;
+    $("loginButton").textContent = "Se connecter";
+
+  }
+
+});
+
+function logout() {
+
+  token = null;
+  contacts = [];
+
+  $("contactsTable").replaceChildren();
+  $("historyTable").replaceChildren();
+
+  $("totalCount").textContent = "—";
+  $("uniqueCount").textContent = "—";
+  $("activeCount").textContent = "—";
+
+  $("subject").value = "";
+  $("preheader").value = "";
+  $("editor").replaceChildren();
+
+  $("globalMessage").textContent = "";
+  $("sendMessage").textContent = "";
+  $("loginMessage").textContent = "";
+
+  updatePreview();
+
+  $("dashboard").hidden = true;
+  $("loginPage").hidden = false;
+
+}
+
+$("logoutButton").onclick = logout;
+
+// NAVIGATION
+
+document.querySelectorAll(".tab").forEach(button => {
+
+  button.addEventListener("click", async () => {
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    ["compose", "contacts", "history"].forEach(id => {
+      $(id).hidden = id !== button.dataset.page;
+    });
+
+    try {
+
+      if (button.dataset.page === "contacts") {
+        await loadContacts();
+      }
+
+      if (button.dataset.page === "history") {
+        await loadHistory();
+      }
+
+    } catch (error) {
+
+      showMessage("globalMessage", error.message);
+
+    }
+
+  });
+
+});
+
+// RECUPERATION DES CONTACTS
+
+async function loadContacts() {
+
+  const data = await api("/api/newsletter-contacts");
+
+  contacts = data.contacts || [];
+
+  $("totalCount").textContent =
+    data.stats.total_inscriptions;
+
+  $("uniqueCount").textContent =
+    data.stats.unique_contacts;
+
+  $("activeCount").textContent =
+    data.stats.active_contacts;
+
+  renderContacts();
+
+}
+
+function addCell(row, value) {
+
+  const cell = document.createElement("td");
+
+  cell.textContent = value ?? "—";
+
+  row.appendChild(cell);
+
+  return cell;
+
+}
+
+function renderContacts() {
+
+  const search = $("searchContacts")
+    .value.toLowerCase().trim();
+
+  const table = $("contactsTable");
+
+  table.replaceChildren();
+
+  for (const contact of contacts) {
+
+    const searchable =
+      (contact.prenom + " " + contact.email)
+      .toLowerCase();
+
+    if (!searchable.includes(search)) continue;
+
+    const row = document.createElement("tr");
+
+    addCell(row, contact.prenom);
+    addCell(row, contact.email);
+
+    addCell(
+      row,
+      contact.created_at
+        ? new Date(contact.created_at)
+          .toLocaleDateString("fr-FR")
+        : "—"
+    );
+
+    const status = addCell(
+      row,
+      contact.subscribed
+        ? "Non désinscrit"
+        : "Exclu"
+    );
+
+    status.className = contact.subscribed
+      ? "status active"
+      : "status inactive";
+
+    table.appendChild(row);
+
+  }
+
+}
+
+$("searchContacts").oninput = renderContacts;
+
+$("refreshContacts").onclick = async () => {
+
+  try {
+
+    await loadContacts();
+
+    showMessage(
+      "globalMessage",
+      "Liste actualisée.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage("globalMessage", error.message);
+
+  }
+
+};
+
+// HISTORIQUE
+
+async function loadHistory() {
+
+  const data = await api("/api/newsletter-history");
+
+  const table = $("historyTable");
+
+  table.replaceChildren();
+
+  const labels = {
+    draft: "Brouillon",
+    sending: "En cours",
+    sent: "Envoyée",
+    partial: "Envoi partiel",
+    failed: "Échec"
+  };
+
+  if (!data.campaigns.length) {
+
+    const row = document.createElement("tr");
+
+    const cell = addCell(
+      row,
+      "Aucune newsletter envoyée pour le moment."
+    );
+
+    cell.colSpan = 5;
+
+    table.appendChild(row);
+
+    return;
+
+  }
+
+  for (const campaign of data.campaigns) {
+
+    const row = document.createElement("tr");
+
+    addCell(row, campaign.subject);
+
+    addCell(
+      row,
+      new Date(
+        campaign.sent_at || campaign.created_at
+      ).toLocaleDateString("fr-FR")
+    );
+
+    addCell(
+      row,
+      labels[campaign.status] || campaign.status
+    );
+
+    addCell(row, campaign.sent_count);
+    addCell(row, campaign.failed_count);
+
+    table.appendChild(row);
+
+  }
+
+}
+
+// MISE EN FORME DE L'EDITEUR
+
+document.querySelectorAll("[data-command]")
+  .forEach(button => {
+
+    button.addEventListener("mousedown", event => {
+      event.preventDefault();
+    });
+
+    button.addEventListener("click", () => {
+
+      const command = button.dataset.command;
+
+      $("editor").focus();
+
+      if (command === "link") {
+
+        const link = prompt("Adresse du lien :");
+
+        if (link) {
+
+          try {
+
+            const url = new URL(link);
+
+            if (
+              !["https:", "http:", "mailto:"]
+                .includes(url.protocol)
+            ) {
+              throw new Error();
+            }
+
+            document.execCommand(
+              "createLink",
+              false,
+              url.href
+            );
+
+          } catch {
+
+            alert("Adresse de lien invalide.");
+
+          }
+
+        }
+
+      } else if (command === "heading") {
+
+        document.execCommand(
+          "formatBlock",
+          false,
+          "h2"
+        );
+
+      } else {
+
+        document.execCommand(command, false, null);
+
+      }
+
+      updatePreview();
+
+    });
+
+  });
+
+// COLLAGE EN TEXTE SIMPLE
+
+$("editor").addEventListener("paste", event => {
+
+  event.preventDefault();
+
+  const text = event.clipboardData
+    .getData("text/plain");
+
+  document.execCommand("insertText", false, text);
+
+  updatePreview();
+
+});
+
+// PREVISUALISATION
+
+function updatePreview() {
+
+  $("previewSubject").textContent =
+    $("subject").value || "Sans objet";
+
+  $("previewPreheader").textContent =
+    $("preheader").value || "—";
+
+  const html = sanitizeHtml($("editor").innerHTML);
+
+  $("preview").srcdoc = `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+      <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline';">
+    </head>
+
+    <body style="
+      margin:0;
+      padding:0;
+      background:#f7f4ee;
+      font-family:Arial,sans-serif;
+      color:#252525;
+    ">
+
+      <div style="
+        max-width:600px;
+        margin:auto;
+        padding:24px 16px;
+      ">
+
+        <div style="
+          text-align:center;
+          color:#b5361f;
+          font-size:24px;
+          font-weight:bold;
+          padding:24px 0;
+        ">
+          Léïna Sensei
+        </div>
+
+        <div style="
+          background:white;
+          padding:28px;
+          border-radius:12px;
+          font-size:16px;
+          line-height:1.7;
+          overflow-wrap:anywhere;
+        ">
+          ${html || "<p>Ta newsletter apparaîtra ici.</p>"}
+        </div>
+
+        <div style="
+          text-align:center;
+          font-size:12px;
+          color:#777;
+          padding:24px 10px;
+        ">
+          La minute japonaise — Léïna Sensei
+          <br><br>
+          Se désinscrire de la newsletter
+        </div>
+
+      </div>
+
+    </body>
+    </html>
+  `;
+
+}
+
+["subject", "preheader", "editor"].forEach(id => {
+
+  $(id).addEventListener("input", updatePreview);
+
+});
+
+// BROUILLONS LOCAUX
+
+function getDraft() {
+
+  return {
+    subject: $("subject").value,
+    preheader: $("preheader").value,
+    html: sanitizeHtml($("editor").innerHTML)
+  };
+
+}
+
+$("saveDraft").onclick = () => {
+
+  try {
+
+    localStorage.setItem(
+      draftKey,
+      JSON.stringify(getDraft())
+    );
+
+    showMessage(
+      "sendMessage",
+      "Brouillon enregistré sur cet appareil.",
+      "success"
+    );
+
+  } catch {
+
+    showMessage(
+      "sendMessage",
+      "Impossible d'enregistrer le brouillon."
+    );
+
+  }
+
+};
+
+function restoreDraft() {
+
+  try {
+
+    const draft = JSON.parse(
+      localStorage.getItem(draftKey) || "null"
+    );
+
+    if (!draft) return;
+
+    $("subject").value = draft.subject || "";
+    $("preheader").value = draft.preheader || "";
+
+    $("editor").innerHTML =
+      sanitizeHtml(draft.html || "");
+
+  } catch {}
+
+}
+
+$("clearDraft").onclick = () => {
+
+  if (!confirm("Effacer le brouillon actuel ?")) {
+    return;
+  }
+
+  localStorage.removeItem(draftKey);
+
+  $("subject").value = "";
+  $("preheader").value = "";
+  $("editor").replaceChildren();
+
+  $("sendMessage").textContent = "";
+
+  updatePreview();
+
+};
+
+// ENVOI D'UN EMAIL TEST
+
+$("testButton").onclick = async () => {
+
+  const draft = getDraft();
+
+  if (
+    !draft.subject.trim() ||
+    !$("editor").textContent.trim()
+  ) {
+
+    showMessage(
+      "sendMessage",
+      "Renseigne un objet et un contenu."
+    );
+
+    return;
+
+  }
+
+  if (!confirm(
+    "Envoyer un email test à ton adresse administrateur ?"
+  )) {
+    return;
+  }
+
+  $("testButton").disabled = true;
+
+  $("testButton").textContent = "Envoi en cours...";
+
+  try {
+
+    const data = await api("/api/newsletter-send", {
+
+      method: "POST",
+
+      body: JSON.stringify({
+        ...draft,
+        mode: "test"
+      })
+
+    });
+
+    showMessage(
+      "sendMessage",
+      data.message || "Email test envoyé.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage("sendMessage", error.message);
+
+  } finally {
+
+    $("testButton").disabled = false;
+
+    $("testButton").textContent =
+      "Envoyer un email test";
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>
