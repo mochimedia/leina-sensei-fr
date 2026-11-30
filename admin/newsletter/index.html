@@ -1422,7 +1422,1139 @@ $("broadcastButton").onclick = async () => {
 
 };
 
+
+// ==========================================
+// PROGRAMMATION DES NEWSLETTERS
+// ==========================================
+
+let editingCampaignId = null;
+let scheduleBusy = false;
+
+const newsletterTimezone = "Europe/Andorra";
+
+// AJOUT DES STYLES
+
+const scheduleStyles = document.createElement("style");
+
+scheduleStyles.textContent = `
+  .schedule-panel {
+    background: #faf9f6;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .schedule-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .schedule-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+    background: white;
+  }
+
+  .schedule-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .schedule-date {
+    color: var(--red);
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .schedule-subject {
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+  }
+
+  .schedule-badge {
+    background: #e7f4e9;
+    color: #28683a;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .danger-button {
+    color: #a52b20;
+    border-color: #edc8c3;
+  }
+
+  .danger-button:hover {
+    background: #fce8e6;
+  }
+
+  .schedule-empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .schedule-editing {
+    padding: 12px;
+    background: #f6e3dd;
+    color: var(--red);
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  @media(max-width:600px) {
+    .schedule-fields {
+      grid-template-columns: 1fr;
+    }
+
+    .schedule-item-header {
+      flex-direction: column;
+    }
+  }
+`;
+
+document.head.appendChild(scheduleStyles);
+
+// AJOUT DE L'ONGLET PROGRAMMATION
+
+const scheduleTab = document.createElement("button");
+
+scheduleTab.className = "tab";
+scheduleTab.dataset.page = "schedule";
+scheduleTab.textContent = "Programmation";
+
+document.querySelector(".layout nav")
+  .appendChild(scheduleTab);
+
+// AJOUT DE LA PAGE PROGRAMMATION
+
+const schedulePage = document.createElement("section");
+
+schedulePage.id = "schedule";
+schedulePage.hidden = true;
+
+schedulePage.innerHTML = `
+  <div class="card">
+
+    <h2>Newsletters programmées</h2>
+
+    <p class="muted">
+      Prépare tes newsletters à l'avance.
+      Les abonnés éligibles seront sélectionnés
+      automatiquement au moment de l'envoi.
+    </p>
+
+    <div class="stats">
+
+      <div class="card">
+        <div class="muted">Envois programmés</div>
+        <div class="stat-number"
+             id="scheduledCount">—</div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Prochain envoi</div>
+        <div id="nextScheduledDate"
+             style="font-size:18px;font-weight:bold;margin-top:15px;">
+          —
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Fuseau horaire</div>
+        <div style="font-size:18px;font-weight:bold;margin-top:15px;">
+          Andorre / Paris
+        </div>
+      </div>
+
+    </div>
+
+    <div class="actions">
+
+      <button id="newScheduledNewsletter"
+              class="primary">
+        + Programmer une newsletter
+      </button>
+
+      <button id="refreshSchedule">
+        Actualiser
+      </button>
+
+    </div>
+
+    <div id="scheduleMessage"
+         class="message"></div>
+
+    <div id="scheduleList"></div>
+
+  </div>
+`;
+
+document.querySelector(".layout")
+  .appendChild(schedulePage);
+
+// AJOUT DU BOUTON DANS L'EDITEUR
+
+const scheduleButton = document.createElement("button");
+
+scheduleButton.id = "scheduleButton";
+scheduleButton.className = "primary";
+scheduleButton.textContent = "Programmer l'envoi";
+
+$("broadcastButton").textContent =
+  "Envoyer immédiatement";
+
+$("broadcastButton").after(scheduleButton);
+
+// AJOUT DU FORMULAIRE DATE ET HEURE
+
+const schedulePanel = document.createElement("div");
+
+schedulePanel.id = "schedulePanel";
+schedulePanel.className = "schedule-panel";
+schedulePanel.hidden = true;
+
+schedulePanel.innerHTML = `
+
+  <h3>Programmer ma newsletter</h3>
+
+  <div id="editingNotice"
+       class="schedule-editing"
+       hidden>
+    Tu modifies une newsletter déjà programmée.
+  </div>
+
+  <div class="schedule-fields">
+
+    <div>
+      <label for="scheduleDate">
+        Date d'envoi
+      </label>
+
+      <input id="scheduleDate"
+             type="date"
+             required>
+    </div>
+
+    <div>
+      <label for="scheduleTime">
+        Heure d'envoi
+      </label>
+
+      <input id="scheduleTime"
+             type="time"
+             value="08:00"
+             required>
+    </div>
+
+  </div>
+
+  <p class="muted">
+    Fuseau horaire : Europe/Andorra.
+    Les changements d'heure sont pris en compte.
+  </p>
+
+  <div class="actions">
+
+    <button id="confirmSchedule"
+            class="primary">
+      Confirmer la programmation
+    </button>
+
+    <button id="closeSchedule">
+      Fermer
+    </button>
+
+  </div>
+
+`;
+
+$("sendMessage").before(schedulePanel);
+
+// GESTION DU FUSEAU HORAIRE
+
+function andorraParts(date) {
+
+  const formatter = new Intl.DateTimeFormat(
+    "en-GB",
+    {
+      timeZone: newsletterTimezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }
+  );
+
+  return Object.fromEntries(
+    formatter.formatToParts(date)
+      .filter(part => part.type !== "literal")
+      .map(part => [part.type, part.value])
+  );
+
+}
+
+function formatScheduledDate(value) {
+
+  return new Intl.DateTimeFormat(
+    "fr-FR",
+    {
+      timeZone: newsletterTimezone,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    }
+  ).format(new Date(value));
+
+}
+
+function andorraDateToUTC(date, time) {
+
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !/^\d{2}:\d{2}$/.test(time)
+  ) {
+    throw new Error("Date ou heure invalide.");
+  }
+
+  const [year, month, day] =
+    date.split("-").map(Number);
+
+  const [hour, minute] =
+    time.split(":").map(Number);
+
+  const target = Date.UTC(
+    year,
+    month - 1,
+    day,
+    hour,
+    minute,
+    0
+  );
+
+  const matches = [];
+
+  // Tester les deux décalages horaires
+  // applicables à Andorre : UTC+1 et UTC+2.
+
+  for (const offset of [60, 120]) {
+
+    const candidate = new Date(
+      target - offset * 60000
+    );
+
+    const parts = andorraParts(candidate);
+
+    const localDate =
+      parts.year + "-" +
+      parts.month + "-" +
+      parts.day;
+
+    const localTime =
+      parts.hour + ":" +
+      parts.minute;
+
+    if (
+      localDate === date &&
+      localTime === time
+    ) {
+      matches.push(candidate);
+    }
+
+  }
+
+  if (matches.length === 0) {
+    throw new Error(
+      "Cette heure n'existe pas à cause du changement d'heure."
+    );
+  }
+
+  if (matches.length > 1) {
+    throw new Error(
+      "Cette heure est ambiguë à cause du changement d'heure. Choisis un autre horaire."
+    );
+  }
+
+  return matches[0].toISOString();
+
+}
+
+function setDefaultScheduleDate() {
+
+  const now = andorraParts(new Date());
+
+  const today = new Date(
+    Date.UTC(
+      Number(now.year),
+      Number(now.month) - 1,
+      Number(now.day)
+    )
+  );
+
+  $("scheduleDate").min =
+    today.toISOString().slice(0, 10);
+
+  today.setUTCDate(today.getUTCDate() + 1);
+
+  $("scheduleDate").value =
+    today.toISOString().slice(0, 10);
+
+  $("scheduleTime").value = "08:00";
+
+}
+
+// NAVIGATION
+
+function openNewsletterPage(page) {
+
+  document.querySelectorAll(".tab")
+    .forEach(tab => {
+
+      tab.classList.toggle(
+        "active",
+        tab.dataset.page === page
+      );
+
+    });
+
+  [
+    "compose",
+    "contacts",
+    "history",
+    "schedule"
+  ].forEach(id => {
+
+    $(id).hidden = id !== page;
+
+  });
+
+}
+
+document.querySelectorAll(".tab")
+  .forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+      openNewsletterPage(tab.dataset.page);
+
+    });
+
+  });
+
+scheduleTab.addEventListener("click", async () => {
+
+  try {
+
+    await loadScheduledCampaigns();
+
+  } catch (error) {
+
+    showMessage(
+      "scheduleMessage",
+      error.message
+    );
+
+  }
+
+});
+
+// OUVRIR LE FORMULAIRE
+
+$("scheduleButton").onclick = () => {
+
+  const draft = getDraft();
+
+  if (
+    !draft.subject.trim() ||
+    !$("editor").textContent.trim()
+  ) {
+
+    showMessage(
+      "sendMessage",
+      "Renseigne un objet et un contenu."
+    );
+
+    return;
+
+  }
+
+  if (!editingCampaignId) {
+    setDefaultScheduleDate();
+  }
+
+  $("schedulePanel").hidden = false;
+
+  $("schedulePanel").scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+
+};
+
+$("closeSchedule").onclick = () => {
+
+  $("schedulePanel").hidden = true;
+
+};
+
+// GESTION DU MODE MODIFICATION
+
+function setEditingCampaign(id) {
+
+  editingCampaignId = id;
+
+  $("editingNotice").hidden = !id;
+
+  $("scheduleButton").textContent = id
+    ? "Modifier la programmation"
+    : "Programmer l'envoi";
+
+  $("confirmSchedule").textContent = id
+    ? "Enregistrer les modifications"
+    : "Confirmer la programmation";
+
+  $("broadcastButton").hidden = Boolean(id);
+
+}
+
+// PROGRAMMER OU MODIFIER UNE NEWSLETTER
+
+$("confirmSchedule").onclick = async () => {
+
+  if (scheduleBusy) return;
+
+  const draft = getDraft();
+
+  if (
+    !draft.subject.trim() ||
+    !$("editor").textContent.trim()
+  ) {
+
+    showMessage(
+      "sendMessage",
+      "Renseigne un objet et un contenu."
+    );
+
+    return;
+
+  }
+
+  const date = $("scheduleDate").value;
+  const time = $("scheduleTime").value;
+
+  if (!date || !time) {
+
+    showMessage(
+      "sendMessage",
+      "Choisis une date et une heure."
+    );
+
+    return;
+
+  }
+
+  let scheduledAt;
+
+  try {
+
+    scheduledAt = andorraDateToUTC(date, time);
+
+  } catch (error) {
+
+    showMessage(
+      "sendMessage",
+      error.message
+    );
+
+    return;
+
+  }
+
+  if (
+    new Date(scheduledAt).getTime() <= Date.now()
+  ) {
+
+    showMessage(
+      "sendMessage",
+      "Choisis une date dans le futur."
+    );
+
+    return;
+
+  }
+
+  const campaignId = editingCampaignId;
+
+  const confirmed = confirm(
+
+    (campaignId
+      ? "MODIFIER LA NEWSLETTER"
+      : "PROGRAMMER LA NEWSLETTER") +
+
+    "\n\nObjet : " + draft.subject +
+
+    "\n\nEnvoi prévu : " +
+    formatScheduledDate(scheduledAt) +
+
+    "\n\nLa newsletter sera envoyée automatiquement " +
+    "aux abonnés éligibles lorsque les envois " +
+    "collectifs seront activés." +
+
+    "\n\nConfirmer ?"
+
+  );
+
+  if (!confirmed) return;
+
+  scheduleBusy = true;
+
+  const currentToken = token;
+
+  const buttons = [
+    "confirmSchedule",
+    "scheduleButton",
+    "broadcastButton",
+    "testButton",
+    "clearDraft",
+    "saveDraft"
+  ];
+
+  buttons.forEach(id => {
+    $(id).disabled = true;
+  });
+
+  $("confirmSchedule").textContent =
+    "Enregistrement...";
+
+  try {
+
+    const result = await api(
+      "/api/newsletter-schedule",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          ...draft,
+          action: campaignId
+            ? "update"
+            : "schedule",
+          id: campaignId || undefined,
+          scheduled_at: scheduledAt
+        })
+      }
+    );
+
+    if (token !== currentToken) return;
+
+    if (!result.success) {
+      throw new Error(
+        result.error || "Programmation impossible."
+      );
+    }
+
+    $("schedulePanel").hidden = true;
+
+    setEditingCampaign(null);
+
+    showMessage(
+      "sendMessage",
+      "Newsletter programmée pour le " +
+      formatScheduledDate(scheduledAt),
+      "success"
+    );
+
+  } catch (error) {
+
+    if (token === currentToken) {
+
+      showMessage(
+        "sendMessage",
+        error.message
+      );
+
+    }
+
+  } finally {
+
+    scheduleBusy = false;
+
+    buttons.forEach(id => {
+      $(id).disabled = false;
+    });
+
+    $("confirmSchedule").textContent =
+      editingCampaignId
+        ? "Enregistrer les modifications"
+        : "Confirmer la programmation";
+
+  }
+
+};
+
+// RECUPERER LES CAMPAGNES PROGRAMMEES
+
+async function loadScheduledCampaigns() {
+
+  const currentToken = token;
+
+  const data = await api(
+    "/api/newsletter-schedule"
+  );
+
+  if (token !== currentToken) return;
+
+  const campaigns = data.campaigns || [];
+
+  $("scheduledCount").textContent =
+    campaigns.length;
+
+  $("nextScheduledDate").textContent =
+    campaigns.length
+      ? formatScheduledDate(
+          campaigns[0].scheduled_at
+        )
+      : "Aucun envoi prévu";
+
+  const list = $("scheduleList");
+
+  list.replaceChildren();
+
+  if (!campaigns.length) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "schedule-empty";
+
+    empty.textContent =
+      "Aucune newsletter programmée pour le moment.";
+
+    list.appendChild(empty);
+
+    return;
+
+  }
+
+  for (const campaign of campaigns) {
+
+    const item = document.createElement("div");
+
+    item.className = "schedule-item";
+
+    const header = document.createElement("div");
+
+    header.className = "schedule-item-header";
+
+    const content = document.createElement("div");
+
+    const date = document.createElement("div");
+
+    date.className = "schedule-date";
+
+    date.textContent =
+      formatScheduledDate(campaign.scheduled_at);
+
+    const subject = document.createElement("div");
+
+    subject.className = "schedule-subject";
+
+    subject.textContent = campaign.subject;
+
+    const preheader = document.createElement("div");
+
+    preheader.className = "muted";
+
+    preheader.textContent =
+      campaign.preheader || "";
+
+    content.append(date, subject, preheader);
+
+    const badge = document.createElement("span");
+
+    badge.className = "schedule-badge";
+
+    badge.textContent = "Programmée";
+
+    header.append(content, badge);
+
+    const actions = document.createElement("div");
+
+    actions.className = "actions";
+
+    const editButton = document.createElement("button");
+
+    editButton.textContent = "Modifier";
+
+    editButton.onclick = () => {
+
+      if (!scheduleBusy) {
+        editScheduledCampaign(campaign);
+      }
+
+    };
+
+    const cancelButton = document.createElement("button");
+
+    cancelButton.className = "danger-button";
+
+    cancelButton.textContent = "Annuler l'envoi";
+
+    cancelButton.onclick = async () => {
+
+      if (scheduleBusy) return;
+
+      cancelButton.disabled = true;
+
+      try {
+
+        await cancelScheduledCampaign(campaign);
+
+      } finally {
+
+        cancelButton.disabled = false;
+
+      }
+
+    };
+
+    actions.append(editButton, cancelButton);
+
+    item.append(header, actions);
+
+    list.appendChild(item);
+
+  }
+
+}
+
+// MODIFIER UNE CAMPAGNE
+
+function editScheduledCampaign(campaign) {
+
+  if (
+    $("subject").value.trim() ||
+    $("editor").textContent.trim()
+  ) {
+
+    if (!confirm(
+      "Charger cette newsletter dans l'éditeur ? " +
+      "Le contenu actuel de l'éditeur sera remplacé."
+    )) {
+      return;
+    }
+
+  }
+
+  setEditingCampaign(Number(campaign.id));
+
+  $("subject").value =
+    campaign.subject || "";
+
+  $("preheader").value =
+    campaign.preheader || "";
+
+  $("editor").innerHTML =
+    sanitizeHtml(campaign.html_body || "");
+
+  const parts = andorraParts(
+    new Date(campaign.scheduled_at)
+  );
+
+  setDefaultScheduleDate();
+
+  $("scheduleDate").value =
+    parts.year + "-" +
+    parts.month + "-" +
+    parts.day;
+
+  $("scheduleTime").value =
+    parts.hour + ":" +
+    parts.minute;
+
+  openNewsletterPage("compose");
+
+  $("schedulePanel").hidden = false;
+
+  updatePreview();
+
+  showMessage(
+    "sendMessage",
+    "Tu peux modifier le contenu ou la date d'envoi.",
+    "success"
+  );
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+// ANNULER UNE CAMPAGNE
+
+async function cancelScheduledCampaign(campaign) {
+
+  const confirmed = confirm(
+    "Annuler définitivement l'envoi de cette newsletter ?\n\n" +
+    campaign.subject
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    await api(
+      "/api/newsletter-schedule",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          action: "cancel",
+          id: Number(campaign.id)
+        })
+      }
+    );
+
+    if (
+      editingCampaignId === Number(campaign.id)
+    ) {
+
+      setEditingCampaign(null);
+
+      $("schedulePanel").hidden = true;
+
+    }
+
+    showMessage(
+      "scheduleMessage",
+      "Newsletter annulée.",
+      "success"
+    );
+
+    await loadScheduledCampaigns();
+
+  } catch (error) {
+
+    showMessage(
+      "scheduleMessage",
+      error.message
+    );
+
+  }
+
+}
+
+// ACTUALISER LA LISTE
+
+$("refreshSchedule").onclick = async () => {
+
+  try {
+
+    await loadScheduledCampaigns();
+
+    showMessage(
+      "scheduleMessage",
+      "Liste actualisée.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "scheduleMessage",
+      error.message
+    );
+
+  }
+
+};
+
+// CREER UNE NOUVELLE NEWSLETTER
+
+$("newScheduledNewsletter").onclick = () => {
+
+  if (scheduleBusy) return;
+
+  if (
+    $("subject").value.trim() ||
+    $("editor").textContent.trim()
+  ) {
+
+    if (!confirm(
+      "Créer une nouvelle newsletter ? " +
+      "Le contenu actuel de l'éditeur sera effacé."
+    )) {
+      return;
+    }
+
+  }
+
+  setEditingCampaign(null);
+
+  $("subject").value = "";
+  $("preheader").value = "";
+  $("editor").replaceChildren();
+
+  $("sendMessage").textContent = "";
+
+  setDefaultScheduleDate();
+
+  $("schedulePanel").hidden = false;
+
+  openNewsletterPage("compose");
+
+  updatePreview();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+};
+
+// ADAPTER LE BOUTON NOUVEAU BROUILLON
+
+$("clearDraft").onclick = () => {
+
+  if (scheduleBusy) return;
+
+  if (!confirm(
+    "Effacer le contenu actuel de l'éditeur ?"
+  )) {
+    return;
+  }
+
+  localStorage.removeItem(draftKey);
+
+  setEditingCampaign(null);
+
+  $("subject").value = "";
+  $("preheader").value = "";
+  $("editor").replaceChildren();
+
+  $("sendMessage").textContent = "";
+
+  $("schedulePanel").hidden = true;
+
+  updatePreview();
+
+};
+
+// ADAPTER L'HISTORIQUE
+
+loadHistory = async function() {
+
+  const data = await api(
+    "/api/newsletter-history"
+  );
+
+  const table = $("historyTable");
+
+  table.replaceChildren();
+
+  const labels = {
+    draft: "Brouillon",
+    scheduled: "Programmée",
+    sending: "En cours d'envoi",
+    sent: "Envoyée",
+    partial: "Envoi partiel",
+    failed: "Échec",
+    cancelled: "Annulée"
+  };
+
+  if (!data.campaigns.length) {
+
+    const row = document.createElement("tr");
+
+    const cell = addCell(
+      row,
+      "Aucune newsletter pour le moment."
+    );
+
+    cell.colSpan = 5;
+
+    table.appendChild(row);
+
+    return;
+
+  }
+
+  for (const campaign of data.campaigns) {
+
+    const row = document.createElement("tr");
+
+    addCell(row, campaign.subject);
+
+    const date =
+      campaign.sent_at ||
+      campaign.scheduled_at ||
+      campaign.created_at;
+
+    addCell(
+      row,
+      date ? formatScheduledDate(date) : "—"
+    );
+
+    addCell(
+      row,
+      labels[campaign.status] ||
+      campaign.status
+    );
+
+    addCell(row, campaign.sent_count);
+
+    addCell(row, campaign.failed_count);
+
+    table.appendChild(row);
+
+  }
+
+};
+
+// NETTOYER L'INTERFACE A LA DECONNEXION
+
+const originalLogout = logout;
+
+logout = function() {
+
+  originalLogout();
+
+  setEditingCampaign(null);
+
+  $("schedulePanel").hidden = true;
+
+  $("scheduleList").replaceChildren();
+
+  $("scheduledCount").textContent = "—";
+
+  $("nextScheduledDate").textContent = "—";
+
+  $("scheduleMessage").textContent = "";
+
+  openNewsletterPage("compose");
+
+};
+
+$("logoutButton").onclick = logout;
+
+setDefaultScheduleDate();
+
 </script>
+
 
 </body>
 </html>
