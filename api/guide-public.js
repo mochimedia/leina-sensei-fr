@@ -1,7 +1,4 @@
 
-const { readFile } = require("node:fs/promises");
-const path = require("node:path");
-
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -11,9 +8,13 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const { prenom, email, website } = req.body || {};
+  const {
+    prenom,
+    email,
+    website,
+    newsletter_consent
+  } = req.body || {};
 
-  // Champ anti-spam invisible
   if (website) {
     return res.status(200).json({ success: true });
   }
@@ -46,9 +47,12 @@ module.exports = async function handler(req, res) {
 
   const cleanPrenom = prenom.trim();
   const cleanEmail = email.trim().toLowerCase();
+  const consent = newsletter_consent === true;
 
   try {
-    // 1. Enregistrer l'inscription dans Supabase
+
+    // 1. Enregistrer l'inscription et le consentement
+
     const dbResponse = await fetch(
       `${supabaseUrl}/rest/v1/guide_inscriptions`,
       {
@@ -61,7 +65,8 @@ module.exports = async function handler(req, res) {
         },
         body: JSON.stringify({
           prenom: cleanPrenom,
-          email: cleanEmail
+          email: cleanEmail,
+          newsletter_consent: consent
         })
       }
     );
@@ -74,12 +79,8 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // 2. Charger le guide PDF
-    const pdf = await readFile(
-      path.join(process.cwd(), "guide-japonais.pdf")
-    );
+    // 2. Envoyer le guide gratuit avec Postmark
 
-    // 3. Envoyer le véritable template Postmark
     const emailResponse = await fetch(
       "https://api.postmarkapp.com/email/withTemplate",
       {
