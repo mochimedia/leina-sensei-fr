@@ -149,38 +149,95 @@ if (!isCron && !authorization.startsWith("Bearer ")) {
 
     // 1. VERIFIER L'ADMINISTRATEUR
 
-    const authResponse = await fetch(
-      `${supabaseUrl}/auth/v1/user`,
-      {
-        headers: {
-          apikey: publicKey,
-          Authorization: authorization
-        }
+    
+if (!isCron) {
+
+  const authResponse = await fetch(
+    `${supabaseUrl}/auth/v1/user`,
+    {
+      headers: {
+        apikey: publicKey,
+        Authorization: authorization
       }
-    );
-
-    const user = await authResponse.json();
-
-    if (
-      !authResponse.ok ||
-      normalize(user.email) !== normalize(adminEmail)
-    ) {
-      return res.status(403).json({
-        error: "Accès interdit"
-      });
     }
+  );
+
+  const user = await authResponse.json();
+
+  if (
+    !authResponse.ok ||
+    normalize(user.email) !== normalize(adminEmail)
+  ) {
+    return res.status(403).json({
+      error: "Accès interdit"
+    });
+  }
+
+}
+
 
     // 2. RECUPERER LE CONTENU
 
-    const {
-      subject,
-      preheader = "",
-      html,
-      mode,
-      confirmed = false,
-      expectedCount,
-      audienceKey
-    } = req.body || {};
+    
+let payload = req.body || {};
+let scheduledCampaign = null;
+
+if (isCron) {
+
+  if (
+    process.env.NEWSLETTER_BROADCAST_ENABLED !== "true"
+  ) {
+    return res.status(200).json({
+      success: true,
+      message: "Envois automatiques désactivés"
+    });
+  }
+
+  const now = encodeURIComponent(
+    new Date().toISOString()
+  );
+
+  const response = await fetch(
+    `${supabaseUrl}/rest/v1/newsletter_campaigns?status=eq.scheduled&scheduled_at=lte.${now}&order=scheduled_at.asc,id.asc&limit=1`,
+    { headers: dbHeaders }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Impossible de récupérer les campagnes programmées"
+    );
+  }
+
+  const campaigns = await response.json();
+
+  if (!campaigns.length) {
+    return res.status(200).json({
+      success: true,
+      message: "Aucune newsletter à envoyer"
+    });
+  }
+
+  scheduledCampaign = campaigns[0];
+
+  payload = {
+    subject: scheduledCampaign.subject,
+    preheader: scheduledCampaign.preheader || "",
+    html: scheduledCampaign.html_body,
+    mode: "broadcast",
+    confirmed: true
+  };
+
+}
+
+const {
+  subject,
+  preheader = "",
+  html,
+  mode,
+  confirmed = false,
+  expectedCount,
+  audienceKey
+} = payload;
 
     if (
       typeof subject !== "string" ||
@@ -476,10 +533,15 @@ if (!isCron && !authorization.startsWith("Bearer ")) {
       });
     }
 
-    if (
-      expectedCount !== recipients.length ||
-      audienceKey !== currentAudienceKey
-    ) {
+    
+if (
+  !isCron &&
+  (
+    expectedCount !== recipients.length ||
+    audienceKey !== currentAudienceKey
+  )
+) {
+
       return res.status(409).json({
         error: "La liste des abonnés a changé. Reconfirme l'envoi."
       });
@@ -509,56 +571,105 @@ if (!isCron && !authorization.startsWith("Bearer ")) {
 
     // 10. PROTECTION CONTRE LES DOUBLES ENVOIS
 
-    const sendKey = createHash("sha256")
-      .update(JSON.stringify({
+    
+// 10. PROTECTION CONTRE LES DOUBLES ENVOIS
+
+if (isCron && scheduledCampaign) {
+
+  const response = await fetch(
+    `${supabaseUrl}/rest/v1/newsletter_campaigns?id=eq.${scheduledCampaign.id}&status=eq.scheduled&scheduled_at=eq.${encodeURIComponent(scheduledCampaign.scheduled_at)}&send_key=eq.${encodeURIComponent(scheduledCampaign.send_key)}`,
+    {
+      method: "PATCH",
+      headers: {
+        ...dbHeaders,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
+        status: "sending",
+        started_at: new Date().toISOString(),
+        recipients_count: recipients.length,
+        sent_count: 0,
+        failed_count: 0,
+        last_error: null
+      })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Impossible de verrouiller la campagne"
+    );
+  }
+
+  const rows = await response.json();
+
+  if (!rows.length) {
+    return res.status(200).json({
+      success: true,
+      message: "Campagne déjà traitée ou modifiée"
+    });
+  }
+
+  campaignId = rows[0].id;
+
+} else {
+
+  const sendKey = createHash("sha256")
+    .update(JSON.stringify({
+      subject: subject.trim(),
+      preheader,
+      html
+    }))
+    .digest("hex");
+
+  const campaignResponse = await fetch(
+    `${supabaseUrl}/rest/v1/newsletter_campaigns`,
+    {
+      method: "POST",
+      headers: {
+        ...dbHeaders,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
         subject: subject.trim(),
         preheader,
-        html
-      }))
-      .digest("hex");
+        html_body: html,
+        status: "sending",
+        started_at: new Date().toISOString(),
+        send_key: sendKey,
+        recipients_count: recipients.length,
+        sent_count: 0,
+        failed_count: 0
+      })
+    }
+  );
 
-    const campaignResponse = await fetch(
-      `${supabaseUrl}/rest/v1/newsletter_campaigns`,
-      {
-        method: "POST",
-        headers: {
-          ...dbHeaders,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify({
-          subject: subject.trim(),
-          preheader,
-          html_body: html,
-          status: "sending",
-          send_key: sendKey,
-          recipients_count: recipients.length,
-          sent_count: 0,
-          failed_count: 0
-        })
-      }
+  if (campaignResponse.status === 409) {
+    return res.status(409).json({
+      error: "Cette campagne existe déjà. Consulte l'historique."
+    });
+  }
+
+  if (!campaignResponse.ok) {
+    throw new Error(
+      "Impossible de créer la campagne"
     );
+  }
 
-    if (campaignResponse.status === 409) {
+  const campaign = await campaignResponse.json();
 
-      return res.status(409).json({
-        error: "Cette campagne existe déjà. Consulte l'historique avant de renvoyer."
-      });
+  campaignId = campaign[0]?.id;
 
-    }
+}
 
-    if (!campaignResponse.ok) {
-      throw new Error(
-        "Impossible de créer la campagne"
-      );
-    }
+if (!campaignId) {
+  throw new Error(
+    "Identifiant de campagne manquant"
+  );
+}
 
-    const campaign = await campaignResponse.json();
+// 11. ENVOYER LA CAMPAGNE VIA POSTMARK
 
-    campaignId = campaign[0]?.id;
-
-    if (!campaignId) {
-      throw new Error("Identifiant de campagne manquant");
-    }
 
     // 11. ENVOYER LA CAMPAGNE VIA POSTMARK
 
