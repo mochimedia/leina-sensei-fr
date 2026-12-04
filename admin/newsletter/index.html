@@ -2553,7 +2553,634 @@ $("logoutButton").onclick = logout;
 
 setDefaultScheduleDate();
 
+
+/* ==========================================
+   STATISTIQUES NEWSLETTER - LEINA SENSEI
+========================================== */
+
+(function () {
+
+  const statsStyle = document.createElement("style");
+
+  statsStyle.textContent = `
+    #newsletterStatsDialog {
+      width: min(1150px, 95vw);
+      max-height: 90vh;
+      border: 1px solid #e5dfd5;
+      border-radius: 20px;
+      padding: 28px;
+      background: #f7f4ee;
+      color: #252525;
+      overflow: auto;
+      box-shadow: 0 20px 80px #0002;
+    }
+
+    #newsletterStatsDialog::backdrop {
+      background: rgba(0,0,0,.45);
+    }
+
+    .ns-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .ns-header h2 {
+      font-size: 26px;
+      margin: 0;
+    }
+
+    .ns-subtitle {
+      font-size: 13px;
+      color: #777;
+      margin-top: 6px;
+    }
+
+    .ns-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .ns-card {
+      background: white;
+      border: 1px solid #e5dfd5;
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .ns-label {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .ns-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #252525;
+    }
+
+    .ns-detail {
+      font-size: 12px;
+      color: #888;
+      margin-top: 8px;
+    }
+
+    .ns-panel {
+      background: white;
+      border: 1px solid #e5dfd5;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 25px;
+      overflow-x: auto;
+    }
+
+    .ns-panel h3 {
+      font-size: 18px;
+      margin: 0 0 20px;
+    }
+
+    .ns-button {
+      background: #b5361f;
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ns-button:hover {
+      opacity: .85;
+    }
+
+    .ns-button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .ns-secondary {
+      background: #e9e4dc;
+      color: #333;
+    }
+
+    .ns-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    .ns-table th,
+    .ns-table td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    .ns-table th {
+      color: #777;
+      font-weight: 600;
+      background: #faf9f6;
+    }
+
+    .ns-chart-row {
+      display: grid;
+      grid-template-columns: minmax(100px, 180px) 1fr 65px;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .ns-chart-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ns-bar-background {
+      height: 20px;
+      background: #f0ede7;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .ns-bar {
+      height: 100%;
+      background: #b5361f;
+      border-radius: 5px;
+    }
+
+    .ns-rate {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .ns-note {
+      font-size: 12px;
+      color: #888;
+      line-height: 1.6;
+      margin-top: 15px;
+    }
+
+    #nsMessage {
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    @media(max-width: 750px) {
+      .ns-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      #newsletterStatsDialog {
+        padding: 15px;
+      }
+
+      .ns-card {
+        padding: 15px;
+      }
+
+      .ns-value {
+        font-size: 25px;
+      }
+
+      .ns-chart-row {
+        grid-template-columns: 100px 1fr 50px;
+        gap: 8px;
+      }
+    }
+
+    @media(max-width: 380px) {
+      .ns-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  `;
+
+  document.head.appendChild(statsStyle);
+
+  // Création du bouton Statistiques
+
+  const statsButton = document.createElement("button");
+
+  statsButton.id = "newsletterStatsButton";
+  statsButton.type = "button";
+  statsButton.textContent = "Statistiques";
+  statsButton.className = "ns-button";
+
+  const scheduleTab = document.getElementById("scheduleTab");
+
+  if (scheduleTab) {
+    scheduleTab.insertAdjacentElement(
+      "afterend",
+      statsButton
+    );
+  } else {
+    statsButton.style.position = "fixed";
+    statsButton.style.bottom = "20px";
+    statsButton.style.right = "20px";
+    statsButton.style.zIndex = "1000";
+    document.body.appendChild(statsButton);
+  }
+
+  // Création de l'espace statistiques
+
+  const dialog = document.createElement("dialog");
+
+  dialog.id = "newsletterStatsDialog";
+
+  dialog.innerHTML = `
+    <div class="ns-header">
+      <div>
+        <h2>Statistiques newsletter</h2>
+        <div class="ns-subtitle">
+          La minute japonaise · Léïna Sensei
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button
+          type="button"
+          id="nsRefresh"
+          class="ns-button">
+          Actualiser
+        </button>
+
+        <button
+          type="button"
+          id="nsClose"
+          class="ns-button ns-secondary">
+          Fermer
+        </button>
+      </div>
+    </div>
+
+    <div id="nsMessage"></div>
+
+    <div id="nsContent" hidden>
+
+      <div class="ns-grid" id="nsCards"></div>
+
+      <div class="ns-panel">
+        <h3>Évolution du taux d'ouverture</h3>
+        <div id="nsChart"></div>
+      </div>
+
+      <div class="ns-panel">
+        <h3>Performances par newsletter</h3>
+
+        <table class="ns-table">
+          <thead>
+            <tr>
+              <th>Newsletter</th>
+              <th>Date</th>
+              <th>Envoyés</th>
+              <th>Ouvertures uniques</th>
+              <th>Taux d'ouverture</th>
+              <th>Clics</th>
+              <th>Rejets</th>
+              <th>Spam</th>
+            </tr>
+          </thead>
+
+          <tbody id="nsCampaigns"></tbody>
+        </table>
+
+        <div class="ns-note">
+          Les anciennes newsletters envoyées sans
+          suivi ou sans identifiant individuel peuvent
+          ne pas disposer de statistiques.
+        </div>
+      </div>
+
+      <div class="ns-note">
+        Les statistiques globales concernent le flux
+        Broadcast de Postmark, y compris les tests.
+        Les ouvertures peuvent être influencées par
+        les protections de confidentialité des
+        messageries. Les désinscriptions correspondent
+        au total enregistré dans Supabase.
+      </div>
+
+      <div class="ns-note" id="nsUpdated"></div>
+
+    </div>
+  `;
+
+  document.body.appendChild(dialog);
+
+  const ns = id => document.getElementById(id);
+
+  const formatNumber = value => {
+    if (value === null || value === undefined) {
+      return "—";
+    }
+
+    return Number(value).toLocaleString("fr-FR");
+  };
+
+  const formatRate = value => {
+    if (value === null || value === undefined) {
+      return "—";
+    }
+
+    return Number(value).toLocaleString("fr-FR", {
+      maximumFractionDigits: 1
+    }) + " %";
+  };
+
+  const formatDate = value => {
+    if (!value) return "—";
+
+    return new Date(value).toLocaleDateString(
+      "fr-FR",
+      {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }
+    );
+  };
+
+  function escapeStats(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderCards(global) {
+
+    const cards = [
+      {
+        label: "Emails envoyés",
+        value: formatNumber(global.sent),
+        detail: "Flux Broadcast"
+      },
+      {
+        label: "Taux d'ouverture",
+        value: formatRate(global.open_rate),
+        detail:
+          formatNumber(global.unique_opens) +
+          " ouvertures uniques"
+      },
+      {
+        label: "Ouvertures totales",
+        value: formatNumber(global.opens),
+        detail: "Ouvertures répétées incluses"
+      },
+      {
+        label: "Clics totaux",
+        value: formatNumber(global.clicks),
+        detail: "Tous les clics enregistrés"
+      },
+      {
+        label: "Clics uniques sur les liens",
+        value: formatNumber(global.unique_clicks),
+        detail: "Pas nécessairement des lecteurs distincts"
+      },
+      {
+        label: "Taux sans rejet",
+        value: formatRate(global.non_bounce_rate),
+        detail: "Ne garantit pas l'arrivée en boîte principale"
+      },
+      {
+        label: "Emails rejetés",
+        value: formatNumber(global.bounced),
+        detail:
+          formatRate(global.bounce_rate) +
+          " de rejets"
+      },
+      {
+        label: "Désinscriptions",
+        value: formatNumber(global.unsubscribed),
+        detail: "Total enregistré dans Supabase"
+      },
+      {
+        label: "Signalements spam",
+        value: formatNumber(global.spam_complaints),
+        detail:
+          formatRate(global.spam_rate) +
+          " des envois"
+      }
+    ];
+
+    ns("nsCards").innerHTML = cards.map(card => `
+      <div class="ns-card">
+        <div class="ns-label">
+          ${escapeStats(card.label)}
+        </div>
+        <div class="ns-value">
+          ${escapeStats(card.value)}
+        </div>
+        <div class="ns-detail">
+          ${escapeStats(card.detail)}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderChart(campaigns) {
+
+    const available = campaigns.filter(c =>
+      c.stats_available &&
+      c.stats &&
+      c.stats.open_rate !== null &&
+      c.stats.open_rate !== undefined
+    ).slice(0, 10).reverse();
+
+    if (!available.length) {
+      ns("nsChart").innerHTML = `
+        <p class="ns-note">
+          Les statistiques d'ouverture apparaîtront
+          ici après tes prochains envois avec suivi.
+        </p>
+      `;
+      return;
+    }
+
+    ns("nsChart").innerHTML = available.map(c => {
+
+      const rate = Math.max(
+        0,
+        Math.min(100, Number(c.stats.open_rate) || 0)
+      );
+
+      return `
+        <div class="ns-chart-row">
+
+          <div
+            class="ns-chart-label"
+            title="${escapeStats(c.subject)}">
+            ${escapeStats(c.subject)}
+          </div>
+
+          <div class="ns-bar-background">
+            <div
+              class="ns-bar"
+              style="width:${rate}%">
+            </div>
+          </div>
+
+          <div class="ns-rate">
+            ${formatRate(c.stats.open_rate)}
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+  }
+
+  function renderCampaigns(campaigns) {
+
+    if (!campaigns.length) {
+      ns("nsCampaigns").innerHTML = `
+        <tr>
+          <td colspan="8">
+            Aucune newsletter envoyée pour le moment.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    ns("nsCampaigns").innerHTML =
+      campaigns.map(c => {
+
+        const s = c.stats_available ? c.stats : null;
+
+        return `
+          <tr>
+
+            <td>
+              <strong>
+                ${escapeStats(c.subject)}
+              </strong>
+            </td>
+
+            <td>${formatDate(c.sent_at)}</td>
+
+            <td>
+              ${formatNumber(s?.sent ?? c.sent_count)}
+            </td>
+
+            <td>
+              ${s && s.open_tracked > 0
+                ? formatNumber(s.unique_opens)
+                : "—"}
+            </td>
+
+            <td>
+              <strong style="color:#b5361f">
+                ${formatRate(s?.open_rate)}
+              </strong>
+            </td>
+
+            <td>
+              ${s && s.link_tracked > 0
+                ? formatNumber(s.clicks)
+                : "—"}
+            </td>
+
+            <td>${formatNumber(s?.bounced)}</td>
+
+            <td>
+              ${formatNumber(s?.spam_complaints)}
+            </td>
+
+          </tr>
+        `;
+
+      }).join("");
+  }
+
+  async function loadNewsletterStats() {
+
+    const refresh = ns("nsRefresh");
+
+    refresh.disabled = true;
+    refresh.textContent = "Chargement...";
+
+    ns("nsMessage").style.color = "#777";
+    ns("nsMessage").textContent =
+      "Récupération des statistiques Postmark...";
+
+    try {
+
+      const data = await api(
+        "/api/newsletter-stats",
+        { method: "GET" }
+      );
+
+      if (!data.success) {
+        throw new Error(
+          data.error || "Statistiques indisponibles"
+        );
+      }
+
+      renderCards(data.global || {});
+      renderChart(data.campaigns || []);
+      renderCampaigns(data.campaigns || []);
+
+      ns("nsContent").hidden = false;
+      ns("nsMessage").textContent = "";
+
+      ns("nsUpdated").textContent =
+        "Dernière actualisation : " +
+        new Date(data.updated_at)
+          .toLocaleString("fr-FR");
+
+    } catch (error) {
+
+      ns("nsMessage").style.color = "#b5361f";
+
+      ns("nsMessage").textContent =
+        error.message ||
+        "Impossible de récupérer les statistiques.";
+
+    } finally {
+
+      refresh.disabled = false;
+      refresh.textContent = "Actualiser";
+
+    }
+  }
+
+  statsButton.onclick = function () {
+
+    if (!token) {
+      alert("Connecte-toi à ton espace administrateur.");
+      return;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    loadNewsletterStats();
+  };
+
+  ns("nsRefresh").onclick = loadNewsletterStats;
+
+  ns("nsClose").onclick = function () {
+    dialog.close();
+  };
+
+})();
+
 </script>
+
 
 
 </body>
