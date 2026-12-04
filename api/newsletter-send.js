@@ -678,9 +678,12 @@ if (!campaignId) {
 
     const messages = recipients.map(contact => ({
       ...buildEmail(contact),
-      Metadata: {
-        campaign_id: String(campaignId)
-      }
+
+Tag: `newsletter-${campaignId}`,
+Metadata: {
+  campaign_id: String(campaignId)
+}
+
     }));
 
     const response = await fetch(
