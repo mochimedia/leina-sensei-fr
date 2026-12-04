@@ -362,7 +362,10 @@ const {
         Tag: isTest
           ? "la-minute-japonaise-test"
           : "la-minute-japonaise",
-        TrackOpens: false
+        
+TrackOpens: true,
+TrackLinks: "HtmlAndText"
+
       };
 
     }
