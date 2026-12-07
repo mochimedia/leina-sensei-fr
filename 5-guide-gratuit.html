@@ -1,810 +1,259 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Guide gratuit pour apprendre le japonais | Léïna Sensei</title>
-  <meta name="description" content="Reçois ton guide gratuit pour apprendre le japonais avec une méthode claire, simple et efficace.">
+  <title>Le petit livre du japonais · 0 € | Léïna Sensei</title>
+  <meta name="description" content="Tout ce que j'enseigne à mes élèves lors d'un premier cours, dans un petit livre de japonais. Il coûte littéralement 0 €.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    :root {
-      --red: #B5361F;
-      --ink: #1B1F2A;
-      --muted: #4A4F5C;
-      --cream: #F7F4EE;
-    }
+    :root { --red:#B5361F; --red-dark:#8E2A18; --ink:#1B1F2A; --muted:#5A5F6B; --cream:#F7F4EE; --card:#FBF9F4; --line:#E4DED2; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; background:var(--cream); color:var(--ink); font-family:Manrope, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+    a { color: var(--red); }
+    a:focus-visible, input:focus-visible, button:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--ink);
-      font-family: Manrope, system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    h1, h2 {
-      font-family: 'Shippori Mincho', serif;
-    }
-
-    a {
-      color: var(--red);
-    }
-
-    a:focus-visible,
-    input:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--red);
-      outline-offset: 3px;
-    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
 
     /* EN-TÊTE */
+    .header { border-bottom: 1px solid var(--line); }
+    .header .wrap { padding-top: 22px; padding-bottom: 22px; }
+    .brand { display:inline-flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+    .brand img { height:28px; width:auto; display:block; }
+    .brand span { font-family:'Shippori Mincho', serif; font-weight:800; font-size:21px; }
 
-    .header {
-      max-width: 1180px;
-      margin: auto;
-      padding: 36px 32px;
-      display: flex;
-      align-items: center;
+    .kicker { margin:0; display:flex; align-items:center; gap:12px; color:var(--red); font-size:12px; letter-spacing:.22em; text-transform:uppercase; }
+    .kicker::before { content:""; width:28px; height:2px; background:currentColor; }
+    .kicker.grey { color: var(--muted); }
+
+    h1, h2, h3 { font-family:'Shippori Mincho', serif; font-weight:500; margin:0; }
+
+    /* HERO */
+    .hero { padding: 80px 0 0; }
+    .hero { display:grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr); gap: 40px; align-items:center; }
+    .visual { position:relative; height: 360px; }
+    .circle { position:absolute; left:50%; top:50%; width:310px; height:310px; transform:translate(-50%,-50%); background:#F6E3DD; border-radius:50%; }
+    .cover { position:absolute; left:50%; top:30px; width:200px; margin-left:-130px; transform:rotate(-6deg); filter:drop-shadow(0 20px 28px rgba(120,40,20,.3)); }
+    .portrait { position:absolute; left:50%; top:180px; margin-left:30px; width:136px; height:136px; border-radius:50%; border:5px solid var(--cream); object-fit:cover; object-position:50% 18%; box-shadow:0 12px 24px rgba(120,40,20,.18); }
+    .free { position:absolute; left:50%; top:12px; margin-left:84px; width:92px; height:92px; border-radius:50%; background:#1E2A4A; color:#fff; transform:rotate(12deg); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; box-shadow:0 8px 18px rgba(30,42,74,.3); }
+    .free b { font-family:'Shippori Mincho', serif; font-size:28px; line-height:1; }
+    .free small { font-size:10px; font-weight:700; letter-spacing:.14em; }
+    .hero h1 { font-size: clamp(40px, 5.6vw, 66px); line-height: 1.1; margin: 18px 0 22px; }
+    .hero p.lead { margin:0; max-width: 520px; font-size: 18px; line-height: 1.7; color: var(--muted); }
+
+    /* INSCRIPTION */
+    .signup { padding: 34px 0 0; }
+    .signup h2 { font-size: clamp(24px, 2.4vw, 28px); line-height: 1.2; margin: 0 0 8px; }
+    .signup .sub { margin: 0 0 18px; font-size: 16px; line-height: 1.6; }
+
+    form { max-width: 720px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; }
+    .row input[type="text"]:not(.honeypot), .row input[type="email"] {
+      flex: 1 1 150px; min-width: 0; min-height: 54px; padding: 0 16px;
+      font: 400 16px Manrope, system-ui, sans-serif; color: var(--ink);
+      background: var(--card); border: 1px solid #DCCFC2; border-radius: 6px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Shippori Mincho', serif;
-      font-size: 21px;
-      font-weight: 800;
-    }
-
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--red);
-    }
-
-    /* SECTION PRINCIPALE */
-
-    .hero {
-      max-width: 1180px;
-      margin: auto;
-      padding: 72px 32px 128px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: 96px;
-      align-items: center;
-    }
-
-    .copy {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-      min-width: 0;
-    }
-
-    .eyebrow {
-      align-self: flex-start;
-      background: #F6E3DD;
-      color: var(--red);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      font-size: clamp(36px, 4.4vw, 56px);
-      line-height: 1.15;
-      letter-spacing: -.01em;
-      margin: 0;
-    }
-
-    h1 em {
-      font-style: normal;
-      color: var(--red);
-    }
-
-    .intro {
-      margin: 0;
-      font-size: 18px;
-      line-height: 1.75;
-      color: var(--muted);
-    }
-
-    .intro strong {
-      color: var(--ink);
-    }
-
-    /* BÉNÉFICES */
-
-    .benefits {
-      padding: 0;
-      margin: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      font-size: 17px;
-      line-height: 1.55;
-    }
-
-    .benefits li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .check {
-      flex: 0 0 24px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--red);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      font-weight: 700;
-      margin-top: 1px;
-    }
-
-    /* VISUEL */
-
-    .visual-column {
-      min-width: 0;
-    }
-
-    .visual {
-      height: 320px;
-      position: relative;
-      margin-bottom: 16px;
-    }
-
-    .circle {
-      position: absolute;
-      left: 50%;
-      top: 44%;
-      width: 300px;
-      height: 300px;
-      transform: translate(-50%, -50%);
-      background: #F6E3DD;
-      border-radius: 50%;
-    }
-
-    .cover {
-      position: absolute;
-      left: 50%;
-      top: 10px;
-      width: 190px;
-      margin-left: -175px;
-      transform: rotate(-7deg);
-      filter: drop-shadow(0 18px 28px rgba(120, 40, 20, .3));
-    }
-
-    .portrait {
-      position: absolute;
-      left: 50%;
-      top: 60px;
-      margin-left: 10px;
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      border: 5px solid var(--cream);
-      object-fit: cover;
-      object-position: 50% 18%;
-      box-shadow: 0 12px 24px rgba(120, 40, 20, .18);
-    }
-
-    .free {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      margin-left: 120px;
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: #1E2A4A;
-      color: #fff;
-      transform: rotate(12deg);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 2px;
-      box-shadow: 0 8px 18px rgba(30, 42, 74, .3);
-    }
-
-    .free b {
-      font-family: 'Shippori Mincho', serif;
-      font-size: 24px;
-    }
-
-    .free small {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: .14em;
-    }
-
-    /* FORMULAIRE */
-
-    .form-card {
-      background: #fff;
-      border: 1px solid #EADFD3;
-      border-radius: 20px;
-      padding: 44px 40px 32px;
-      box-shadow: 0 20px 40px rgba(120, 40, 20, .08);
-      display: flex;
-      flex-direction: column;
-      gap: 26px;
-      scroll-margin-top: 24px;
-    }
-
-    .form-card h2 {
-      margin: 0;
-      text-align: center;
-      font-size: 24px;
-      line-height: 1.25;
-    }
-
-    fieldset {
-      border: 0;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .field {
-      flex: 1 1 180px;
-      min-width: 0;
-    }
-
-    input[type="text"]:not(.honeypot),
-    input[type="email"] {
-      width: 100%;
-      font: 400 16px Manrope, system-ui, sans-serif;
-      border: 1px solid #DCC9BE;
-      border-radius: 8px;
-      padding: 14px 16px;
-      min-height: 52px;
-      background: #fff;
-      color: var(--ink);
-    }
-
     button[type="submit"] {
-      flex: 1 1 100%;
-      width: 100%;
-      font: 700 16px Manrope, system-ui, sans-serif;
-      color: #fff;
-      background: var(--red);
-      border: 0;
-      border-radius: 999px;
-      padding: 16px 24px;
-      min-height: 52px;
-      cursor: pointer;
+      flex: 0 0 auto; min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px;
+      background: var(--red); color: #fff; font: 700 15px Manrope, system-ui, sans-serif; letter-spacing: .04em; cursor: pointer;
     }
+    button[type="submit"]:hover { background: var(--red-dark); }
+    button:disabled { opacity:.65; cursor:wait; }
+    .consent { display:flex; gap:10px; align-items:flex-start; margin:14px 0 0; font-size:13px; line-height:1.6; color:var(--muted); cursor:pointer; }
+    .consent input { accent-color:var(--red); width:17px; height:17px; flex:none; margin-top:2px; }
+    .message { margin: 10px 0 0; font-size: 14px; }
+    .privacy { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+    .privacy a { color: inherit; }
 
-    button[type="submit"]:hover {
-      background: #8E2A18;
-    }
-
-    button:disabled {
-      opacity: .65;
-      cursor: wait;
-    }
-
-    .privacy {
-      margin: 0;
-      text-align: center;
-      font-size: 13px;
-      line-height: 1.7;
-      color: #5A5F6B;
-    }
-
-    .privacy a {
-      color: inherit;
-    }
-
-    .message {
-      margin: 0;
-      text-align: center;
-      font-size: 14px;
-    }
-
-    .mobile-cta {
-      display: none;
-    }
+    /* DANS LE LIVRE */
+    .inside { padding: 72px 0 110px; }
+    .inside { border-top: 1px solid var(--line); margin-top: 88px; }
+    .inside h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.25; margin: 14px 0 30px; max-width: 640px; }
+    .steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:20px; max-width: 640px; }
+    .steps li { display:flex; gap:16px; align-items:flex-start; font-size:17px; line-height:1.6; }
+    .steps .num { flex:0 0 44px; width:44px; height:44px; border-radius:12px; background:#F6E3DD; color:var(--red); display:grid; place-items:center; font-family:'Shippori Mincho', serif; font-weight:800; font-size:22px; }
 
     /* PIED DE PAGE */
+    footer { border-top: 1px solid var(--line); }
+    footer .wrap { padding-top: 26px; padding-bottom: 26px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--muted); }
+    footer nav { display:flex; gap:20px; }
+    footer a { color: inherit; }
 
-    footer {
-      border-top: 1px solid #E4DED2;
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 8px; }
+      .visual { order: -1; height: 330px; }
     }
-
-    .footer-inner {
-      max-width: 1180px;
-      margin: auto;
-      padding: 26px 32px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-      color: #5A5F6B;
-      font-size: 13px;
+    @media (max-width: 600px) {
+      .wrap { padding: 0 20px; }
+      .hero { padding-top: 24px; }
+      .visual { height: 300px; transform: scale(.88); transform-origin: 50% 0; margin-bottom: -30px; }
+      .hero p.lead { font-size: 16px; }
+      .signup { padding-top: 28px; }
+      .row input[type="text"]:not(.honeypot), .row input[type="email"], button[type="submit"] { flex: 1 1 100%; }
+      .inside { padding: 52px 0 80px; margin-top: 60px; }
     }
+      .inside { display:grid; grid-template-columns: 1.1fr .9fr; gap:56px; align-items:center; border-top:1px solid var(--line); margin-top:72px; padding:80px 0 110px; }
+    .inside h2 { max-width:none; }
+    .form-card { background:#fff; border:1px solid var(--line); border-radius:20px; padding:34px 32px; box-shadow:0 18px 40px rgba(120,40,20,.08); }
+    .form-card h2 { font-size:24px; line-height:1.25; margin:0 0 8px; }
+    .form-card .sub { margin:0 0 22px; font-size:15px; line-height:1.6; color:var(--muted); }
+    .form-card form { display:flex; flex-direction:column; gap:12px; max-width:none; }
+    .form-card input.f { width:100%; box-sizing:border-box; padding:15px 16px; border:1px solid #E4D3C8; border-radius:10px; background:#FBF8F4; font:inherit; font-size:16px; }
+    .form-card .consent { margin:4px 0 6px; }
+    .form-card button[type="submit"] { width:100%; }
+    @media (max-width: 860px) { .inside { grid-template-columns:1fr; gap:40px; } }
+    @media (max-width: 600px) { .inside { padding:52px 0 80px; margin-top:56px; } .form-card { padding:26px 20px; } }
 
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .footer-links a {
-      color: inherit;
-    }
-
-    /* TABLETTE */
-
-    @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-        gap: 56px;
-        padding: 48px 24px 96px;
-      }
-
-      .copy {
-        gap: 26px;
-      }
-
-      .visual-column {
-        max-width: 540px;
-        width: 100%;
-        margin: auto;
-      }
-    }
-
-    /* MOBILE OPTIMISÉ */
-
-    @media (max-width: 640px) {
-      .header {
-        padding: 20px 20px 12px;
-      }
-
-      .hero {
-        padding: 20px 20px 72px;
-        gap: 32px;
-      }
-
-      .copy {
-        gap: 18px;
-      }
-
-      h1 {
-        font-size: clamp(32px, 8.3vw, 42px);
-        line-height: 1.13;
-      }
-
-      .intro {
-        font-size: 16px;
-        line-height: 1.6;
-      }
-
-      .benefits {
-        font-size: 16px;
-        gap: 13px;
-        line-height: 1.45;
-      }
-
-      .mobile-cta {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--red);
-        color: #fff;
-        text-decoration: none;
-        border-radius: 999px;
-        padding: 16px 24px;
-        min-height: 52px;
-        font-weight: 700;
-        text-align: center;
-      }
-
-      .visual-column {
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-      }
-
-      /* Formulaire AVANT le visuel sur mobile */
-      .form-card {
-        order: 1;
-        padding: 32px 24px 24px;
-        gap: 24px;
-      }
-
-      .visual {
-        order: 2;
-        transform: scale(.82);
-        transform-origin: 50% 0;
-        margin-bottom: -20px;
-      }
-
-      .footer-inner {
-        padding: 24px 20px;
-      }
-    }
+    .message:empty { display:none; }
   </style>
 </head>
 
 <body>
 
-  <!-- EN-TÊTE -->
-
   <header class="header">
-    <div class="brand">
-      <span class="dot" aria-hidden="true"></span>
-      <span>Léïna Sensei</span>
+    <div class="wrap">
+      <a class="brand" href="https://www.leina-sensei.fr/">
+        <img src="data:image/png;base64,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" alt="" width="32" height="28">
+        <span>Léïna Sensei</span>
+      </a>
     </div>
   </header>
 
-  <main>
+  <main class="wrap">
+
     <section class="hero">
+      <div>
+        <p class="kicker">Le petit livre</p>
+        <h1>Le petit livre du japonais</h1>
+        <p class="lead">Tout ce que j'enseigne à mes élèves lors d'un premier cours, écrit proprement. Pour bien démarrer, avant de te lancer pour de bon.</p>
 
-      <!-- TEXTE PRINCIPAL -->
-
-      <div class="copy">
-
-        <span class="eyebrow">
-          Guide gratuit · Première leçon offerte
-        </span>
-
-        <h1>
-          Tu veux apprendre le japonais, mais tu ne sais pas
-          <em>par où commencer ?</em>
-        </h1>
-
-        <p class="intro">
-          Je t'accompagne pas à pas avec une méthode
-          <strong>simple, claire et efficace</strong>
-          pour progresser en japonais à ton rythme et avec plaisir.
-        </p>
-
-        <ul class="benefits">
-          <li>
-            <span class="check" aria-hidden="true">✓</span>
-            <span>
-              <strong>Comprendre les bases</strong>
-              du japonais sans te noyer dans la grammaire
-            </span>
-          </li>
-
-          <li>
-            <span class="check" aria-hidden="true">✓</span>
-            <span>
-              Apprendre avec <strong>plaisir</strong>
-              et <strong>constance</strong>
-            </span>
-          </li>
-
-          <li>
-            <span class="check" aria-hidden="true">✓</span>
-            <span>
-              <strong>Te lancer</strong> dès aujourd'hui,
-              même si tu pars de zéro
-            </span>
-          </li>
-        </ul>
-
-        <a class="mobile-cta" href="#formulaire">
-          Recevoir mon guide gratuit ↓
-        </a>
-
-      </div>
-
-      <!-- VISUEL + FORMULAIRE -->
-
-      <div class="visual-column">
-
-        <div class="visual">
-
-          <div class="circle" aria-hidden="true"></div>
-
-          <!-- COUVERTURE DU GUIDE -->
-
-          <svg
-            class="cover"
-            role="img"
-            aria-label="Couverture du guide Bien débuter le japonais"
-            viewBox="0 0 200 260"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect
-              x="12" y="14" width="184" height="240"
-              rx="6" fill="#EFE6D8"
-            />
-
-            <rect
-              x="4" y="6" width="184" height="240"
-              rx="6" fill="#B5361F"
-            />
-
-            <rect
-              x="4" y="6" width="14" height="240"
-              rx="3" fill="#962C18"
-            />
-
-            <text
-              x="103" y="56"
-              text-anchor="middle"
-              font-family="serif"
-              font-size="15"
-              fill="#F7F4EE"
-            >
-              Bien
-            </text>
-
-            <text
-              x="103" y="86"
-              text-anchor="middle"
-              font-family="serif"
-              font-weight="700"
-              font-size="25"
-              fill="#F7F4EE"
-            >
-              débuter
-            </text>
-
-            <text
-              x="103" y="114"
-              text-anchor="middle"
-              font-family="serif"
-              font-weight="700"
-              font-size="25"
-              fill="#F7F4EE"
-            >
-              le japonais
-            </text>
-
-            <text
-              x="103" y="136"
-              text-anchor="middle"
-              font-family="sans-serif"
-              font-size="8"
-              letter-spacing="2"
-              fill="#F3C9B8"
-            >
-              LÉÏNA SENSEI
-            </text>
-
-            <circle
-              cx="103" cy="186" r="34"
-              fill="#D9644A"
-            />
-
-            <path
-              d="M18 246 L80 186 Q103 166 126 186 L188 246 Z"
-              fill="#7E2414"
-            />
-
-            <path
-              d="M80 186 Q103 166 126 186 L116 197 L107 190 L99 199 L90 191 Z"
-              fill="#F7F4EE"
-            />
-
-            <path
-              d="M188 150 Q170 156 160 170"
-              fill="none"
-              stroke="#5A1A0E"
-              stroke-width="2"
-            />
-
-            <circle cx="166" cy="160" r="4" fill="#F3C9B8"/>
-            <circle cx="176" cy="153" r="3.5" fill="#F3C9B8"/>
-            <circle cx="160" cy="171" r="3" fill="#F3C9B8"/>
-          </svg>
-
-          <!-- PHOTO -->
-
-          <img
-            class="portrait"
-            src="/leina-portrait.png"
-            alt="Léïna, ta prof de japonais"
-          >
-
-          <!-- BADGE GRATUIT -->
-
-          <div class="free" aria-hidden="true">
-            <b>無料</b>
-            <small>GRATUIT</small>
-          </div>
-
-        </div>
-
-        <!-- FORMULAIRE -->
-
-        <div class="form-card" id="formulaire">
-
-          <h2>
-            Où est-ce que je t'envoie ta première leçon ?
-          </h2>
-
-          <form id="ls-guide-form">
-
-            <!-- Champ anti-spam invisible -->
-
-            <input
-              class="honeypot"
-              type="text"
-              name="website"
-              tabindex="-1"
-              autocomplete="off"
-              aria-hidden="true"
-              style="position:absolute;left:-9999px;opacity:0;pointer-events:none"
-            >
-
-            <fieldset>
-
-              <div class="field">
-                <input
-                  type="text"
-                  name="prenom"
-                  placeholder="Ton prénom"
-                  maxlength="100"
-                  autocomplete="given-name"
-                  aria-label="Ton prénom"
-                  required
-                >
-              </div>
-
-              <div class="field">
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Ton adresse email"
-                  maxlength="254"
-                  autocomplete="email"
-                  aria-label="Ton adresse email"
-                  required
-                >
-              </div>
-
-             
-<label style="display:flex;align-items:flex-start;gap:10px;width:100%;font-size:13px;line-height:1.6;color:#4A4F5C;cursor:pointer;margin:6px 0;">
-  <input
-    type="checkbox"
-    name="newsletter_consent"
-    style="accent-color:#B5361F;width:18px;height:18px;flex-shrink:0;margin-top:3px;"
-  >
-  <span>
-    Je souhaite recevoir La minute japonaise : une micro-leçon quotidienne, des conseils pour progresser et les offres de Léïna Sensei.
-  </span>
-</label>
-
-<button type="submit">
-
-                Je reçois mon guide gratuit
-              </button>
-
-            </fieldset>
-
-            <p
-              id="ls-guide-message"
-              class="message"
-              role="status"
-              aria-live="polite"
-            ></p>
-
+        <div class="signup" id="formulaire">
+          <h2>Il coûte littéralement zéro euro.</h2>
+          <p class="sub">Dis-moi où te l'envoyer, il arrive tout de suite dans ta boîte mail.</p>
+          <form id="ls-guide-form" class="ls-guide-form" data-label="Je le reçois">
+            <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;pointer-events:none">
+            <div class="row">
+              <input type="text" name="prenom" placeholder="Ton prénom" maxlength="100" autocomplete="given-name" aria-label="Ton prénom" required>
+              <input type="email" name="email" placeholder="Ton email" maxlength="254" autocomplete="email" aria-label="Ton adresse email" required>
+              <button type="submit">Je le reçois</button>
+            </div>
+            <label class="consent">
+              <input type="checkbox" name="newsletter_consent">
+              <span>Je souhaite recevoir les conseils de Léïna pour progresser. Zéro spam, désinscription en un clic.</span>
+            </label>
+            <p id="ls-guide-message" class="message" role="status" aria-live="polite"></p>
           </form>
-
-          <p class="privacy">
-            Tes données sont en sécurité.
-            Zéro spam, désinscription en un clic.
-            <br>
-            <a href="/confidentialite.html">
-              Politique de confidentialité
-            </a>
-          </p>
-
         </div>
-
       </div>
 
+      <div class="visual" aria-hidden="true">
+        <div class="circle"></div>
+        <svg class="cover" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="14" width="184" height="240" rx="6" fill="#EFE6D8"/>
+          <rect x="4" y="6" width="184" height="240" rx="6" fill="#B5361F"/>
+          <rect x="4" y="6" width="14" height="240" rx="3" fill="#962C18"/>
+          <text x="103" y="58" text-anchor="middle" font-family="'Shippori Mincho', serif" font-size="15" fill="#F7F4EE">Le petit</text>
+          <text x="103" y="88" text-anchor="middle" font-family="'Shippori Mincho', serif" font-weight="800" font-size="25" fill="#F7F4EE">livre du</text>
+          <text x="103" y="116" text-anchor="middle" font-family="'Shippori Mincho', serif" font-weight="800" font-size="25" fill="#F7F4EE">japonais</text>
+          <text x="103" y="138" text-anchor="middle" font-family="Manrope, sans-serif" font-size="8" letter-spacing="2" fill="#F3C9B8">LÉÏNA SENSEI</text>
+          <circle cx="103" cy="186" r="34" fill="#D9644A"/>
+          <path d="M18 246 L80 186 Q103 166 126 186 L188 246 Z" fill="#7E2414"/>
+          <path d="M80 186 Q103 166 126 186 L116 197 L107 190 L99 199 L90 191 Z" fill="#F7F4EE"/>
+          <path d="M188 150 Q170 156 160 170" fill="none" stroke="#5A1A0E" stroke-width="2"/>
+          <circle cx="166" cy="160" r="4" fill="#F3C9B8"/>
+          <circle cx="176" cy="153" r="3.5" fill="#F3C9B8"/>
+          <circle cx="160" cy="171" r="3" fill="#F3C9B8"/>
+        </svg>
+        <img class="portrait" src="/leina-portrait.png" alt="">
+        <div class="free"><b>0 €</b><small>OFFERT</small></div>
+      </div>
     </section>
+
+    <section class="inside" id="petit-livre">
+      <div>
+        <p class="kicker">Dans ce petit livre</p>
+        <h2>Ton premier cours de japonais, comme si tu étais en face de moi</h2>
+        <ul class="steps">
+          <li><span class="num">一</span><span><strong>Par où commencer</strong>, et dans quel ordre apprendre pour ne plus tout recommencer de zéro</span></li>
+          <li><span class="num">二</span><span><strong>Tes premières phrases</strong> : te présenter, poser une question, et t'entendre parler japonais dès aujourd'hui</span></li>
+          <li><span class="num">三</span><span><strong>Pourquoi ne pas commencer par les kana</strong>, l'erreur que font presque tous les débutants</span></li>
+        </ul>
+      </div>
+
+      <div class="form-card">
+        <h2>Où est-ce que je t'envoie ton petit livre ?</h2>
+        <p class="sub">0 €, et tu le reçois tout de suite par email.</p>
+        <form id="ls-guide-form-2" class="ls-guide-form" data-label="Je reçois mon petit livre">
+          <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;pointer-events:none">
+          <input class="f" type="text" name="prenom" placeholder="Ton prénom" maxlength="100" autocomplete="given-name" aria-label="Ton prénom" required>
+          <input class="f" type="email" name="email" placeholder="Ton adresse email" maxlength="254" autocomplete="email" aria-label="Ton adresse email" required>
+          <label class="consent">
+            <input type="checkbox" name="newsletter_consent">
+            <span>Je souhaite recevoir les conseils de Léïna pour progresser. Zéro spam, désinscription en un clic.</span>
+          </label>
+          <button type="submit">Je reçois mon petit livre</button>
+          <p id="ls-guide-message-2" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
   </main>
 
-  <!-- PIED DE PAGE -->
-
   <footer>
-    <div class="footer-inner">
-
+    <div class="wrap">
       <span>© 2026 Léïna Sensei</span>
-
-      <nav class="footer-links" aria-label="Liens légaux">
+      <nav aria-label="Liens légaux">
+        <a href="/mentions-legales/">Mentions légales</a>
         <a href="/cgv.html">CGV</a>
         <a href="/confidentialite.html">Confidentialité</a>
       </nav>
-
     </div>
   </footer>
 
-  <!-- ENVOI DU FORMULAIRE -->
-
   <script>
-    document
-      .getElementById('ls-guide-form')
-      .addEventListener('submit', async function(event) {
-
+    // Les deux formulaires de la page (en haut et en bas) envoient exactement la même chose à /api/guide-public
+    document.querySelectorAll('.ls-guide-form').forEach(function (form) {
+      form.addEventListener('submit', async function (event) {
         event.preventDefault();
-
-        const form = event.currentTarget;
         const button = form.querySelector('button[type="submit"]');
-        const message = document.getElementById('ls-guide-message');
-
+        const message = form.querySelector('.message');
+        const label = form.dataset.label;
         const prenom = form.elements.prenom.value.trim();
         const email = form.elements.email.value.trim();
 
         button.disabled = true;
-        button.textContent = 'Inscription en cours...';
+        button.textContent = 'Envoi...';
         message.textContent = '';
 
         try {
-
           const response = await fetch('/api/guide-public', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               prenom,
               email,
-             
-website: form.elements.website.value,
-newsletter_consent: form.elements.newsletter_consent.checked
-
+              website: form.elements.website.value,
+              newsletter_consent: form.elements.newsletter_consent.checked
             })
           });
-
-          if (!response.ok) {
-            throw new Error('Inscription impossible');
-          }
-
+          if (!response.ok) throw new Error('Inscription impossible');
           form.reset();
-
-          message.textContent =
-            'Merci ! Ton guide gratuit vient de t’être envoyé par email 🇯🇵';
-
+          message.textContent = 'Merci ! Ton petit livre de japonais vient de t’être envoyé par email 🇯🇵';
           message.style.color = '#2e7d32';
-
         } catch (error) {
-
-          message.textContent =
-            'Une erreur est survenue. Réessaie dans quelques instants.';
-
+          message.textContent = 'Une erreur est survenue. Réessaie dans quelques instants.';
           message.style.color = '#b42318';
-
         } finally {
-
           button.disabled = false;
-          button.textContent = 'Je reçois mon guide gratuit';
-
+          button.textContent = label;
         }
       });
+    });
   </script>
 
 </body>
