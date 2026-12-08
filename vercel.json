@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/5-guide-gratuit.html",
+      "destination": "/bases-du-japonais/",
+      "permanent": true
+    }
+  ]
+}
