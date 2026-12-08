@@ -4,6 +4,16 @@
       "source": "/5-guide-gratuit.html",
       "destination": "/bases-du-japonais/",
       "permanent": true
+    },
+    {
+      "source": "/cgv.html",
+      "destination": "/cgv/",
+      "permanent": true
+    },
+    {
+      "source": "/confidentialite.html",
+      "destination": "/confidentialite/",
+      "permanent": true
     }
   ]
 }
