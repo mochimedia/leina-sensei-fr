@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -77,13 +76,18 @@ html,body{margin:0;padding:0;background:#F7F4EE;overflow-x:hidden}
 @keyframes lsPulse{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ls-page .ls-pulse::after{animation:none}}
 .ls-page .ls-mini{display:none}
+/* Menu sur téléphone : logo à gauche, bouton rouge à droite, sur une seule ligne */
+@media (max-width:640px){
+  .ls-page .ls-nav{flex-wrap:nowrap!important;padding:16px!important}
+  .ls-page .ls-navlinks{gap:0!important}
+  .ls-page .ls-navsec{display:none!important}
+  .ls-page a.ls-navcta{background:#B5361F;color:#FFFFFF!important;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+}
 @media (max-width:860px){
   .ls-page .ls-hero{grid-template-columns:1fr;gap:24px;padding-top:24px}
   .ls-page .ls-visual{display:none}
-  .ls-page .ls-mini{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
-  .ls-page .ls-mini img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:3px solid #F6E3DD}
-  .ls-page .ls-mini span{font-size:13px;line-height:1.35;color:#5A5F6B!important}
-  .ls-page .ls-mini b{display:block;font-size:15px;color:#1B1F2A!important}
+  .ls-page .ls-mini{display:flex;justify-content:center;margin:4px 0 20px}
+  .ls-page .ls-mini img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:4px solid #F6E3DD}
   .ls-page .ls-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px}
   .ls-page .ls-stats strong{font-size:19px}
 }
@@ -98,14 +102,14 @@ html,body{margin:0;padding:0;background:#F7F4EE;overflow-x:hidden}
 
 <!-- NAV -->
 <header>
-<nav aria-label="Navigation principale" style="max-width: 1080px; margin: 0 auto; padding: 20px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<nav class="ls-nav" aria-label="Navigation principale" style="max-width: 1080px; margin: 0 auto; padding: 20px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="https://www.leina-sensei.fr/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1B1F2A">
 <img class="ls-logo" src="/favicon.png" alt="" width="34" height="30">
 <span style="font-family: 'Shippori Mincho', serif; font-weight: 800; font-size: 21px">Léïna Sensei</span>
 </a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; font-weight: 500">
-<a href="https://calendly.com/leina-sensei/plan-de-japonais-session-decouverte-clone" style="color: #1B1F2A; text-decoration: none">Cours particuliers</a>
-<a href="/mon-histoire/" style="color: #1B1F2A; text-decoration: none">Mon histoire</a>
+<div class="ls-navlinks" style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; font-weight: 500">
+<a class="ls-navcta" href="https://calendly.com/leina-sensei/plan-de-japonais-session-decouverte-clone" style="color: #1B1F2A; text-decoration: none">Cours particuliers</a>
+<a class="ls-navsec" href="/mon-histoire/" style="color: #1B1F2A; text-decoration: none">Mon histoire</a>
 <a href="https://www.leina-sensei.fr/login" style="color: #1B1F2A; text-decoration: none"></a>
 </div>
 </nav>
@@ -114,7 +118,7 @@ html,body{margin:0;padding:0;background:#F7F4EE;overflow-x:hidden}
 <!-- INTRO -->
 <section class="ls-hero">
 <div>
-<div class="ls-mini"><img src="/leina-portrait.png" alt="Léïna Sensei"><span><b>Léïna Sensei</b>Prof franco-japonaise</span></div>
+<div class="ls-mini"><img src="/leina-portrait.png" alt="Léïna Sensei"></div>
 <h1>Et si tu parlais <em>enfin japonais ?</em></h1>
 <p class="ls-lead">Des cours particuliers avec une prof franco-japonaise, pensés autour de ton objectif et de ton rythme.</p>
 <div class="ls-ctas">
