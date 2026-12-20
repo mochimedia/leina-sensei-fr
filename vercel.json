@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/newsletter-send.js": {
+      "maxDuration": 300
+    }
+  },
   "redirects": [
     {
       "source": "/5-guide-gratuit.html",
