@@ -564,13 +564,7 @@ if (
       });
     }
 
-    // Limite de sécurité pour cette première version
-
-    if (recipients.length > 500) {
-      return res.status(400).json({
-        error: "Limite de 500 destinataires dépassée"
-      });
-    }
+  
 
     // 10. PROTECTION CONTRE LES DOUBLES ENVOIS
 
@@ -676,53 +670,81 @@ if (!campaignId) {
 
     // 11. ENVOYER LA CAMPAGNE VIA POSTMARK
 
-    const messages = recipients.map(contact => ({
-      ...buildEmail(contact),
+const BATCH_SIZE = 500;
+const MAX_BATCH_BYTES = 45 * 1024 * 1024;
 
-Tag: `newsletter-${campaignId}`,
-Metadata: {
-  campaign_id: String(campaignId)
+let batch = [];
+let batchBytes = 2;
+
+async function sendBatch(messages) {
+  const response = await fetch(
+    "https://api.postmarkapp.com/email/batch",
+    {
+      method: "POST",
+      headers: postmarkHeaders,
+      body: JSON.stringify(messages)
+    }
+  );
+
+  const results = await response.json();
+
+  if (
+    !response.ok ||
+    !Array.isArray(results) ||
+    results.length !== messages.length ||
+    results.some(r => typeof r.ErrorCode !== "number")
+  ) {
+    throw new Error(
+      "Résultat Postmark incertain. Vérification manuelle nécessaire."
+    );
+  }
+
+  for (const result of results) {
+    if (result.ErrorCode === 0) {
+      sentCount++;
+    } else {
+      failedCount++;
+    }
+  }
+
+  await updateCampaign({
+    sent_count: sentCount,
+    failed_count: failedCount
+  });
 }
 
-    }));
-
-    const response = await fetch(
-      "https://api.postmarkapp.com/email/batch",
-      {
-        method: "POST",
-        headers: postmarkHeaders,
-        body: JSON.stringify(messages)
-      }
-    );
-
-    const results = await response.json();
-
-    if (
-      !response.ok ||
-      !Array.isArray(results) ||
-      results.length !== recipients.length
-    ) {
-
-      // Ne pas relancer automatiquement :
-      // certains emails pourraient avoir été acceptés.
-
-      throw new Error(
-        "Résultat Postmark incertain. Vérifie l'activité Postmark avant tout nouvel envoi."
-      );
-
+for (const contact of recipients) {
+  const message = {
+    ...buildEmail(contact),
+    Tag: `newsletter-${campaignId}`,
+    Metadata: {
+      campaign_id: String(campaignId)
     }
+  };
 
-    // 12. CALCULER LES RESULTATS
+  const messageBytes =
+    Buffer.byteLength(JSON.stringify(message), "utf8") + 1;
 
-    for (const result of results) {
+  if (messageBytes + 2 > MAX_BATCH_BYTES) {
+    throw new Error("Email trop volumineux");
+  }
 
-      if (result.ErrorCode === 0) {
-        sentCount++;
-      } else {
-        failedCount++;
-      }
+  if (
+    batch.length >= BATCH_SIZE ||
+    batchBytes + messageBytes > MAX_BATCH_BYTES
+  ) {
+    await sendBatch(batch);
+    batch = [];
+    batchBytes = 2;
+  }
 
-    }
+  batch.push(message);
+  batchBytes += messageBytes;
+}
+
+if (batch.length > 0) {
+  await sendBatch(batch);
+}
 
     const status =
       failedCount === 0
